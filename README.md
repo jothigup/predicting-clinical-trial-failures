@@ -10,8 +10,8 @@ their slots are marked **TO DO** below.
 |---|---|---|---|
 | Data | 1-5 | done | `data/trials.duckdb` |
 | Labels | 6-7 | done | `output/labels/drug_labels.csv` |
-| Features | 8 | TO DO | `output/features/drug_features.csv` |
-| Model | 9 | TO DO | `output/models/` |
+| Features | 8 | first version (sam) | `output/features/drug_features.csv` |
+| Model | 9 | baselines (sam); more models to add | `output/models/` |
 | Evaluation | 10 | TO DO | `output/evaluation/` |
 
 Everything lives in one local DuckDB file - no database server, no large downloads.
@@ -27,7 +27,7 @@ python tests/test_matching_rules.py
 python tests/test_labels.py
 python tests/test_approvals.py
 python tests/test_results.py
-# python tests/test_features.py      # TO DO with step 8
+python tests/test_features.py
 
 # 1. Trials from the ClinicalTrials.gov API (resumable - re-run the same command if it stops)
 python scripts/fetch_ctgov.py fetch --out data/ctgov_snapshots/2026-11-26
@@ -52,11 +52,12 @@ python scripts/build_labels.py --db data/trials.duckdb --out output/labels
 # 7. Score the labels against your reviewed spot check (answer key in spot_check_truth.csv)
 python scripts/compare_spot_check.py --labels output/labels/drug_labels.csv --truth spot_check_truth.csv
 
-# ---- TO DO: modelling (see "Steps 8-10" below) ----
+# ---- Modelling (see "Steps 8-10" below) ----
 # 8. Features: one row per drug, using only data from on or before its first Phase 2
-# python scripts/build_features.py --db data/trials.duckdb --out output/features
-# 9. Train: time split (first Phase 2 2008-2015 train, 2016-2019 test)
-# python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels/drug_labels.csv --out output/models
+python scripts/build_features.py --db data/trials.duckdb --out output/features
+# 9. Train + evaluate on the time split (first Phase 2 2008-2015 train, 2016-2019 test).
+#    Without --features it runs the molecule-type baseline straight from drug_labels.csv.
+python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels/drug_labels.csv --out output/models
 # 10. Evaluate: test-set metrics, baseline, confirmed-labels-only and 2/5-year-gap checks
 # python scripts/evaluate_model.py --models output/models --out output/evaluation
 ```
@@ -310,9 +311,19 @@ disagreement with the pipeline's reason, and the overall `trials_worked` rates; 
 `output/labels/spot_check_comparison.csv` and `.txt`. Rough bar to move on to features and modelling:
 about 90% agreement on scored drugs, no `yes`/`no` swaps you can't explain, and a plausible yes rate.
 
-## Steps 8-10 - features and modelling (TO DO)
+## Steps 8-10 - features and modelling
 
-Not built yet. This is the plan the labels were designed for; fill in each step's details here as it is built.
+Step 8 and the baselines for step 9 are built (`build_features.py`, `train_model.py`, `tests/test_features.py`).
+`train_model.py` also runs the confirmed-labels-only check. For the 2/5-year gap check, rebuild the labels
+with `--gap-years` and pass that file as `--labels`. New models go in `MODELS` in `train_model.py`.
+
+Leakage rules the feature code follows: only trials that started by `first_p2_start` (`--window-days` widens
+this, default 0); ACTUAL enrollment is dropped because terminated trials report small actual counts; ChEMBL
+route flags and `first_in_class` are left out because they come from approved products.
+
+First result (molecule type only, from `drug_labels.csv`): test AUROC 0.66, AUPRC 0.43, yes rate 32%.
+Most of that comes from `molecule_type = Unknown` (strongly "no"), which may reflect ChEMBL curating failed
+drugs less, not biology. Worth checking before trusting it.
 
 ### Step 8 - features (`build_features.py`)
 
