@@ -1,0 +1,14 @@
+brainstorming.md
+.venv
+.DS_Store
+data/*
+!data/approvals/2026-11-28/ema_medicines.xlsx
+output/*
+!output/labels/
+output/labels/*
+!output/labels/drug_labels.csv
+!output/labels/label_summary.txt
+!output/labels/spot_check_comparison.txt
+__pycache__/
+*.duckdb
+notebooks/

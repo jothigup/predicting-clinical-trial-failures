@@ -1,0 +1,7 @@
+action,chembl_id,other_chembl_id,note
+# Copy this file to drug_merges_manual.csv (in the folder you run match_drugs.py from) and add rows.
+# action = merge    -> treat the two ChEMBL entries as one drug
+# action = separate -> never merge these two, even if a rule would
+# Use ChEMBL IDs (e.g. CHEMBL1234567), from drug_merges.csv / drug_merge_review.csv. Lines starting with # are ignored.
+# merge,CHEMBL_ID_OF_CODE_ENTRY,CHEMBL_ID_OF_NAMED_DRUG,same drug - code listed in company pipeline
+# separate,CHEMBL_ID_A,CHEMBL_ID_B,different products despite shared brand name
