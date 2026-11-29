@@ -1,0 +1,13 @@
+action,chembl_id,other_chembl_id,note
+# Pairs from drug_merge_review.csv judged to be the same drug programme. Check each before relying on it;
+# delete a row to undo it, add rows as you review more. Format: see drug_merges_manual.example.csv.
+merge,CHEMBL4297690,CHEMBL4594318,N-803 / Anktiva = nogapendekin alfa inbakicept: ChEMBL lists its two parts separately
+merge,CHEMBL2359370,CHEMBL4297672,mecobalamin and methylcobalamin are the same compound
+merge,CHEMBL406393,CHEMBL1208257,deoxycholate is the ionised form of deoxycholic acid (ATX-101 / Kybella)
+merge,CHEMBL1183349,CHEMBL409153,isavuconazonium is the prodrug of isavuconazole (Cresemba)
+merge,CHEMBL415049,CHEMBL215152,barasertib (AZD1152) and its active form AZD1152-HQPA (defosbarasertib): one programme
+merge,CHEMBL1743008,CHEMBL2109248,Apomab (PRO95780) is drozitumab
+merge,CHEMBL1743260,CHEMBL1997373,karenitecin is cositecan (BNP1350)
+merge,CHEMBL4298185,CHEMBL4297687,ACP-001 (TransCon hGH) is lonapegsomatropin
+merge,CHEMBL2109312,CHEMBL2108671,MK-3415 is actoxumab
+merge,CHEMBL2109637,CHEMBL2109362,RG-1550 / R1550 is huHMFG1

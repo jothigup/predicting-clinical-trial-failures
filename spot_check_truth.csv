@@ -1,0 +1,46 @@
+chembl_id,pref_name,truth,answer_key_note,your_original_check,your_original_note
+CHEMBL3137343,PEMBROLIZUMAB,yes,,correct,
+CHEMBL2108738,NIVOLUMAB,yes,,correct,
+CHEMBL3301587,DURVALUMAB,yes,,correct,
+CHEMBL3707227,ATEZOLIZUMAB,yes,,correct,
+CHEMBL4297840,TISLELIZUMAB,yes,,correct,
+CHEMBL4297843,TORIPALIMAB,yes,,correct,
+CHEMBL3186534,RIVOCERANIB,in_progress,"CHECK: rivoceranib = apatinib, approved in China 2014; may become yes or excluded",correct,
+CHEMBL4297781,PETOSEMTAMAB,in_progress,,correct,
+CHEMBL4558324,LAZERTINIB,yes,,correct,
+CHEMBL4297991,PIVEKIMAB SUNIRINE,yes,,correct,
+CHEMBL1740071,ENISAMIUM,yes_or_excluded,approved outside the US; excluded if that approval predates its first Phase 2,wrong,approved_in_non-us_markets
+CHEMBL3707398,PAC-14028,yes,"Phase 3 successful, never filed",correct,never filed but successful trials
+CHEMBL1879463,DACTOLISIB,no,multi-program drug; reviewed as no,no,
+CHEMBL56021,LEVACETYLLEUCINE,yes,,correct,
+CHEMBL1672002,THYMOQUINONE,in_progress,CHECK: mostly academic trials; industry-only rule may change it,correct,not_approved
+CHEMBL4297422,RG-4733,no,"failed, not approved",correct,not_approved
+CHEMBL3219124,AZD-1656,no,"failed, not approved",correct,not_approved
+CHEMBL4206492,OSORESNONTRINE,no,"failed, not approved",correct,not_approved
+CHEMBL3707347,VERINURAD,no,"failed, not approved",correct,not_approved
+CHEMBL521851,PICTILISIB,no,"failed, not approved",correct,not_approved
+CHEMBL5095022,PESAMPATOR,no,"failed, not approved",correct,not_approved
+CHEMBL3417258,LUMICITABINE,no,"failed, not approved",correct,not_approved
+CHEMBL1914489,AZD1981,no,"failed, not approved",correct,not_approved
+CHEMBL5201510,FIPRAVIRIMAT,no,"failed, not approved",correct,not_approved
+CHEMBL5315006,LAFUVITUG,unknown,CHECK: semi-successful; Phase 3 moved to teropavimab. Your rule would say no (inferred),unsure,semi-successful but phase 3 moved to teropavimab
+CHEMBL4299850,PHENCYNONATE,yes_or_excluded,approved in China; excluded if that approval predates its first Phase 2,unsure,approved_in_China_not_US
+CHEMBL3707351,ADOMEGLIVANT,no,"failed, not approved",correct,not_approved
+CHEMBL239800,FENOBAM ANHYDROUS,no,"failed, not approved",correct,not_approved
+CHEMBL1569545,CRIDANIMOD,no,"failed, not approved",correct,not_approved
+CHEMBL1933350,MK-3577,no,"failed, not approved",correct,not_approved
+CHEMBL4300856,FLUBROBENGUANE,no,"failed, not approved",correct,not_approved although still investigational
+CHEMBL4779773,ZELATRIAZIN,no,"failed, not approved",correct,not_approved
+CHEMBL4297692,ALX-0171,no,"failed, not approved",correct,not_approved
+CHEMBL4078588,MK-7622,no,"failed, not approved",correct,not_aproved
+CHEMBL4089083,FOLIGLURAX,no,"failed, not approved",correct,not_approved
+CHEMBL1976040,ADAVOSERTIB,no,efficacy challenges,not_correct,not_approved due to efficacy challenges
+CHEMBL3545097,SAPANISERTIB,in_progress,awaiting results,correct,awaiting_results
+CHEMBL1079175,MK-2206,no,CHECK: failed for efficacy but still investigational (academic trials),unsure,failed in efficacy but remains investigational
+CHEMBL2336325,VISTUSERTIB,no,"failed Phase 2 for efficacy, discontinued",not_correct,failed phase II for efficacy discontinued
+CHEMBL4594510,VRC07-523LS,in_progress,government (NIH) trials; falls back to all trials,correct,in_status
+CHEMBL5314641,SURATADENOTUREV,yes_or_excluded,approved in Japan,not_correct,approved in Japan in_progress in US
+CHEMBL4297791,MVT-5873,unknown,CHECK: halted by manufacturer without failing. Your rule would say no (inferred),unsure,didn't fail but halted by manufacturer
+CHEMBL2109295,ASCRINVACUMAB,no,failed efficacy; only exploratory use left,unsure,failed efficacy remains exploratory
+CHEMBL5095044,SUBASUMSTAT,no,"modest efficacy, pulled for reprioritisation",unsure,not strong efficacy but modest and pulled for manufacturer reprioritization
+CHEMBL4298101,LADIRATUZUMAB VEDOTIN,no,"efficacy too modest, discontinued",not_correct,efficacy too modest discontinued

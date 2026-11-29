@@ -1,0 +1,39 @@
+Spot-check comparison  (compare_spot_check.py v1)
+==================================================
+Scored drugs: 43 (not scored: 2 'unknown')
+Agreement: 36/43 = 84%
+
+Answer key (rows) vs pipeline (columns):
+predicted        excluded  in_progress  no  yes
+truth                                          
+in_progress             0            5   0    0
+no                      0            6  19    0
+unknown                 0            1   1    0
+yes                     0            0   1    9
+yes_or_excluded         1            0   0    2
+
+Disagreements: 7  (yes <-> no swaps: 1)
+  PAC-14028                key=yes              pipeline=no           [inferred] reached Phase 3, never approved, no posted results
+                           your note: Phase 3 successful, never filed
+  DACTOLISIB               key=no               pipeline=in_progress  [-] in progress (past Phase 2)
+                           your note: multi-program drug; reviewed as no
+  ADAVOSERTIB              key=no               pipeline=in_progress  [-] in progress
+                           your note: efficacy challenges
+  VISTUSERTIB              key=no               pipeline=in_progress  [-] in progress
+                           your note: failed Phase 2 for efficacy, discontinued
+  ASCRINVACUMAB            key=no               pipeline=in_progress  [-] in progress
+                           your note: failed efficacy; only exploratory use left
+  SUBASUMSTAT              key=no               pipeline=in_progress  [-] in progress
+                           your note: modest efficacy, pulled for reprioritisation
+  LADIRATUZUMAB VEDOTIN    key=no               pipeline=in_progress  [-] in progress
+                           your note: efficacy too modest, discontinued
+
+Not scored (unknown in the key) - what the pipeline says:
+  LAFUVITUG                pipeline=no           development stopped, no reason given
+  MVT-5873                 pipeline=in_progress  in progress
+
+Overall (2,572 cohort drugs):
+  labelled 1,846  (yes 552, no 1,294); blank 726
+  trials_worked = yes rate: 29.9%  (compare: published Phase 2 -> approval ~15%, Phase 2 -> Phase 3 ~30-40%)
+  'no' labels that are inferred (development stopped, no stated failure): 72%
+  drugs moved from in_progress to failed by the industry-only activity rule: 84
