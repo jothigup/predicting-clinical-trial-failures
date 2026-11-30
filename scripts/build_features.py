@@ -50,6 +50,12 @@ def table_exists(con, name: str) -> bool:
     return con.execute("SELECT count(*) FROM information_schema.tables WHERE table_name = ?", [name]).fetchone()[0] > 0
 
 
+def area_priority_sql(col: str) -> str:
+    """Position of an area in DISEASE_AREAS ('other' last), for deterministic tie-breaks."""
+    cases = " ".join(f"WHEN '{name}' THEN {i}" for i, (name, _) in enumerate(DISEASE_AREAS))
+    return f"CASE {col} {cases} ELSE {len(DISEASE_AREAS)} END"
+
+
 def disease_area_sql(col: str) -> str:
     cases = " ".join(f"WHEN regexp_matches({col}, '{pat}') THEN '{name}'" for name, pat in DISEASE_AREAS)
     return f"CASE {cases} ELSE 'other' END"
@@ -109,8 +115,8 @@ def build(con, window_days: int = 0) -> pd.DataFrame:
     sp = con.execute("""
     WITH first AS (
         SELECT parent_molregno, first_p2_start,
-               arg_min(lead_sponsor, start_date) AS lead_sponsor,
-               arg_min(sponsor_class, start_date) AS sponsor_class
+               first(lead_sponsor ORDER BY start_date, nct_id) AS lead_sponsor,   -- ties: lowest NCT id
+               first(sponsor_class ORDER BY start_date, nct_id) AS sponsor_class
         FROM early_trials WHERE has_p2 GROUP BY 1, 2
     )
     SELECT f.parent_molregno, f.sponsor_class,
@@ -147,9 +153,12 @@ def build(con, window_days: int = 0) -> pd.DataFrame:
         WITH firsts AS (SELECT parent_molregno, nct_id FROM early_trials
                         WHERE has_p2 AND start_date = first_p2_start),
         areas AS (SELECT f.parent_molregno, {disease_area_sql("lower(b.mesh_term)")} AS area
-                  FROM firsts f JOIN aact_browse_conditions b USING (nct_id))
-        SELECT parent_molregno, mode(area) AS disease_area, count(DISTINCT area) AS n_disease_areas
-        FROM areas GROUP BY 1
+                  FROM firsts f JOIN aact_browse_conditions b USING (nct_id)),
+        counts AS (SELECT parent_molregno, area, count(*) AS n FROM areas GROUP BY 1, 2)
+        -- most common area; ties go to the earlier area in DISEASE_AREAS (deterministic, unlike mode())
+        SELECT parent_molregno, first(area ORDER BY n DESC, {area_priority_sql("area")}) AS disease_area,
+               count(*) AS n_disease_areas
+        FROM counts GROUP BY 1
         """).df())
 
     # --- investigator: PI listed, and how many trials that person led before entry (name match)
@@ -177,13 +186,22 @@ def build(con, window_days: int = 0) -> pd.DataFrame:
     if has["chembl_drug_mechanism"]:
         tgt_join = ("LEFT JOIN chembl_target_dictionary td ON td.tid = m.tid"
                     if has["chembl_target_dictionary"] else "")
-        tgt_type = "mode(td.target_type)" if has["chembl_target_dictionary"] else "NULL"
+        tgt_col = "td.target_type" if has["chembl_target_dictionary"] else "NULL"
+        # most common action / target type per drug; ties broken alphabetically (deterministic)
         parts.append(con.execute(f"""
-        SELECT c.parent_molregno, count(DISTINCT m.tid) AS n_targets,
-               mode(upper(m.action_type)) AS action_type, {tgt_type} AS target_type
-        FROM cohort c JOIN chembl_drug_mechanism m ON m.molregno = c.parent_molregno
-        {tgt_join}
-        GROUP BY 1
+        WITH mech AS (
+            SELECT c.parent_molregno, m.tid, upper(m.action_type) AS action_type, {tgt_col} AS target_type
+            FROM cohort c JOIN chembl_drug_mechanism m ON m.molregno = c.parent_molregno
+            {tgt_join}
+        ),
+        act AS (SELECT parent_molregno, action_type, count(*) AS n FROM mech GROUP BY 1, 2),
+        tgt AS (SELECT parent_molregno, target_type, count(*) AS n FROM mech GROUP BY 1, 2)
+        SELECT parent_molregno, count(DISTINCT mech.tid) AS n_targets,
+               (SELECT first(a.action_type ORDER BY a.n DESC, a.action_type) FROM act a
+                 WHERE a.parent_molregno = mech.parent_molregno AND a.action_type IS NOT NULL) AS action_type,
+               (SELECT first(t.target_type ORDER BY t.n DESC, t.target_type) FROM tgt t
+                 WHERE t.parent_molregno = mech.parent_molregno AND t.target_type IS NOT NULL) AS target_type
+        FROM mech GROUP BY 1
         """).df())
 
     if has["chembl_compound_properties"]:

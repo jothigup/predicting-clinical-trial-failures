@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Steps 9-10: tune, train and evaluate models for trials_worked with a time split.
 
-    python scripts/train_model.py --features output/features/drug_features.csv --out output/models
+    python scripts/train_model.py --features output/features/drug_features.csv \
+        --out output/evaluation/main --figures output/figures
 
 Without --features it runs on molecule type alone (from the labels file).
 
@@ -272,7 +273,7 @@ def plot_calibration(y, preds: dict, path: Path):
     plt.close(fig)
 
 
-def importance(name, tr, X_in, X_cols, cat, num, setting, out: Path):
+def importance(name, tr, X_in, X_cols, cat, num, setting, out: Path, fig_dir: Path):
     """Permutation importance (drop in AUPRC) on the last validation year, model trained on earlier years."""
     i_tr, i_va = time_folds(tr["first_p2_year"])[-1]
     m = fit(name, setting, tr[X_in].iloc[i_tr], tr["y"].iloc[i_tr], cat, num)
@@ -291,7 +292,7 @@ def importance(name, tr, X_in, X_cols, cat, num, setting, out: Path):
            title=f"What the {MODEL_LABELS[name].lower()} relies on\n"
                  f"(features shuffled on {VAL_YEARS[-1]} validation drugs)")
     fig.tight_layout()
-    fig.savefig(out / "permutation_importance.png", dpi=200)
+    fig.savefig(fig_dir / "permutation_importance.png", dpi=200)
     plt.close(fig)
 
 
@@ -299,7 +300,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--labels", default="output/labels/drug_labels.csv", type=Path)
     ap.add_argument("--features", default=None, type=Path)
-    ap.add_argument("--out", default="output/models", type=Path)
+    ap.add_argument("--out", default="output/evaluation/main", type=Path, help="folder for metrics and tables")
+    ap.add_argument("--figures", default=None, type=Path, help="folder for the PNG charts (default: --out)")
     ap.add_argument("--models", nargs="*", default=list(MODELS))
     ap.add_argument("--feature-set", choices=list(FEATURE_SETS), default="clean",
                     help="clean (default): no after-the-fact annotations; no_targets: keep molecule type; "
@@ -314,6 +316,8 @@ def main():
     if a.features is None:   # no feature table: only the base rates can run
         a.models = [m for m in a.models if m.startswith("base_rate")]
     a.out.mkdir(parents=True, exist_ok=True)
+    fig_dir = a.figures or a.out
+    fig_dir.mkdir(parents=True, exist_ok=True)
     tr, te = split(df)
     cat, num = feature_cols(df, a.feature_set)
     X_cols = cat + num
@@ -343,7 +347,7 @@ def main():
             pd.Series(model.named_steps["clf"].coef_[0], index=names).sort_values().rename("coef") \
               .to_csv(a.out / f"{name}_coefficients.csv")
         if name == MAIN and a.features is not None:
-            importance(name, tr, X_in, X_cols, cat, num, setting, a.out)
+            importance(name, tr, X_in, X_cols, cat, num, setting, a.out, fig_dir)
 
     table = pd.DataFrame(rows)
     boot = bootstrap(y_te, preds)
@@ -352,7 +356,7 @@ def main():
     boot.to_csv(a.out / "bootstrap_ci.csv", index=False)
     pd.concat(cv_tables).to_csv(a.out / "cv_scores.csv", index=False)
     (a.out / "metrics.json").write_text(json.dumps(all_res, indent=2))
-    plot_calibration(y_te, preds, a.out / "calibration.png")
+    plot_calibration(y_te, preds, fig_dir / "calibration.png")
     print(f"feature set {a.feature_set}: train {len(tr)} drugs ({TRAIN_YEARS[0]}-{TRAIN_YEARS[1]}, validation years "
           f"{VAL_YEARS}), test {len(te)} ({TEST_YEARS[0]}-{TEST_YEARS[1]}); {len(X_cols)} features")
     print(table.drop(columns=["setting"]).to_string(index=False))

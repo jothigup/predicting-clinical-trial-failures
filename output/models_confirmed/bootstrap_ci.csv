@@ -1,7 +1,0 @@
-model,auroc_lo,auroc_hi,auprc_lo,auprc_hi
-base_rate_overall,0.5,0.5,0.562,0.691
-base_rate_by_molecule_type,0.496,0.633,0.595,0.74
-logistic_l2,0.57,0.713,0.683,0.83
-logistic_l1,0.572,0.714,0.682,0.831
-random_forest,0.563,0.702,0.701,0.837
-random_forest - logistic_l1,-0.072,0.052,-0.037,0.061

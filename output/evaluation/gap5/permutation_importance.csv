@@ -1,0 +1,16 @@
+feature,label,auprc_drop,sd
+disease_area,Disease area,0.0132,0.0065
+n_sites_max,Number of trial sites,0.0108,0.0281
+early_p2_is_p2_3,Entry trial is Phase 2/3,0.0075,0.0094
+any_placebo_arm,Placebo arm,0.0062,0.0225
+enrollment_planned_max,Planned enrollment,0.0033,0.0196
+any_randomized,Randomized entry trial,0.0016,0.0021
+sponsor_prior_trials,Sponsor's prior trials,0.0011,0.0141
+alogp,Fat solubility (logP),0.0003,0.0011
+n_disease_areas,Number of disease areas,0.0,0.0
+num_ro5_violations,Rule-of-5 violations,0.0,0.0
+hbd,H-bond donors,0.0,0.0
+mw_freebase,Molecular weight,0.0,0.0
+pi_prior_trials_max,Investigator's prior trials,0.0,0.0
+n_p1_before_p2,Phase 1 trials before Phase 2,0.0,0.0
+pi_first_timer,First-time investigator,0.0,0.0

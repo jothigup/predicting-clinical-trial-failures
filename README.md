@@ -11,8 +11,7 @@ baselines, and its evaluation. Further model comparisons are the next step.
 | Data | 1-5 | done | `data/trials.duckdb` |
 | Labels | 6-7 | done | `output/labels/drug_labels.csv` |
 | Features | 8 | first version (sam) | `output/features/drug_features.csv` |
-| Model | 9 | lasso logistic regression + random forest check on leak-free features (sam); more models to add | `output/models/` |
-| Evaluation | 10 | built into step 9 | `output/models/` |
+| Model + evaluation | 9-10 | lasso logistic regression + random forest check on leak-free features (sam); more models to add | `output/evaluation/`, `output/figures/` |
 
 Everything lives in one local DuckDB file - no database server, no large downloads.
 
@@ -34,7 +33,8 @@ python tests/test_train_model.py
 python scripts/fetch_ctgov.py fetch --out data/ctgov_snapshots/2026-11-26
 python scripts/fetch_ctgov.py build --pages data/ctgov_snapshots/2026-11-26 --db data/trials.duckdb
 
-# 2. Drug data from the ChEMBL API (resumable)
+# 2. Drug data from the ChEMBL API (resumable). Behind a proxy such as Zscaler that Python rejects
+#    (CERTIFICATE_VERIFY_FAILED), run it as: python tools/run_with_os_certs.py scripts/fetch_chembl_api.py ...
 python scripts/fetch_chembl_api.py --db data/trials.duckdb
 
 # 3. Match trial drugs to ChEMBL and build the cohort
@@ -58,16 +58,16 @@ python scripts/compare_spot_check.py --labels output/labels/drug_labels.csv --tr
 python scripts/build_features.py --db data/trials.duckdb --out output/features
 #    (add --labels-csv output/labels/drug_labels.csv to take the cohort from the labels file)
 # 9-10. Tune on 2008-2015 (expanding time windows), refit, score once on 2016-2019, and write metrics,
-#    bootstrap CIs, a calibration plot and random forest importance (~1 minute)
-python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels/drug_labels.csv --out output/models
+#    bootstrap CIs, a calibration plot and lasso importance (~30 s)
+python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels/drug_labels.csv --out output/evaluation/main --figures output/figures
 #    Sensitivity checks: leaky annotation fields put back, disclosed-type subgroup, confirmed labels only,
 #    and 2/5-year inactivity gaps (the full list is in docs/handoff_kuba.md)
-python scripts/train_model.py --features output/features/drug_features.csv --feature-set full --out output/models_full
-python scripts/train_model.py --features output/features/drug_features.csv --feature-set no_targets --out output/models_no_targets
-python scripts/leak_cost_chart.py --full output/models_full --no-targets output/models_no_targets --clean output/models --out output/models/leak_cost.png
+python scripts/train_model.py --features output/features/drug_features.csv --feature-set full --out output/evaluation/full
+python scripts/train_model.py --features output/features/drug_features.csv --feature-set no_targets --out output/evaluation/no_targets
+python scripts/leak_cost_chart.py --full output/evaluation/full --no-targets output/evaluation/no_targets --clean output/evaluation/main --out output/figures/leak_cost.png
 python scripts/build_labels.py --db data/trials.duckdb --gap-years 2 --out output/labels_gap2   # then the same for 5
-python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels_gap2/drug_labels.csv --out output/models_gap2
-# Run the main build_labels.py (step 6) last: each run rewrites the drug_labels table in the database.
+python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels_gap2/drug_labels.csv --out output/evaluation/gap2
+# The gap runs rewrite the drug_labels table in the database: rerun step 6 before rebuilding features.
 ```
 
 Disk: a few GB at most. Use today's date in the snapshot folder name.
@@ -116,7 +116,12 @@ your-project/
 │   ├── approvals/<date>/            # downloaded regulator files (EMA xlsx, KEGG html, ...)
 │   └── results_snapshots/<date>/    # raw trial-results pages
 │
-└── output/                          # created by the scripts - NOT committed
+├── tools/
+│   └── run_with_os_certs.py         # run a script behind a proxy Python rejects (e.g. Zscaler)
+├── docs/
+│   └── handoff_kuba.md              # features, leakage, chosen model, results, next steps
+│
+└── output/                          # created by the scripts - only small summaries are committed
     ├── labels/
     │   ├── drug_labels.csv          # MAIN OUTPUT: one row per drug, trials_worked label
     │   ├── label_summary.txt        # counts, rates, sensitivity checks
@@ -126,9 +131,10 @@ your-project/
     │   └── trial_stop_reasons.csv
     ├── approvals/                   # approvals summary, approvals_unmatched.csv
     ├── results/results_summary.txt
-    ├── features/                    # TO DO (step 8): drug_features.csv, feature_summary.txt
-    ├── models/                      # TO DO (step 9): saved models, training log
-    └── evaluation/                  # TO DO (step 10): metrics, plots, sensitivity results
+    ├── features/                    # drug_features.csv; feature_summary.txt (committed)
+    ├── evaluation/<run>/            # metrics, CIs, tuning scores, coefficients (committed); runs: main,
+    │                                #   no_targets, full, known_type, gap2, gap5, confirmed_only
+    └── figures/                     # slide charts: leak_cost, calibration, permutation_importance
 ```
 
 **The main output is `output/labels/drug_labels.csv`** (also the `drug_labels` table in the database). Key
@@ -367,12 +373,12 @@ route flags and `first_in_class` are left out because they come from approved pr
   95% CIs (`bootstrap_ci.csv`, including random forest minus lasso).
 - **Confirmed labels only** (`trials_worked_evidence` = confirmed): scored on confirmed test drugs, and
   retrained on confirmed labels (in `metrics.json`).
-- `calibration.png`, `permutation_importance.png` / `.csv` (lasso, validation year 2015), logistic
-  coefficients, `cv_scores.csv` (every tuning setting), and `leak_cost.png` from `leak_cost_chart.py`.
+- `calibration.png` and `permutation_importance.png` (lasso, validation year 2015) go to `--figures`
+  (`output/figures/` for the main run); `permutation_importance.csv`, logistic coefficients and
+  `cv_scores.csv` (every tuning setting) stay in `--out`. `leak_cost_chart.py` draws `leak_cost.png`.
 - **Sensitivity checks:** `--feature-set no_targets` / `full` (cost of the leak), `--drop-unknown-type`
   (disclosed-type subgroup), `--confirmed-only` (inferred "no" labels left out), and the 2- and 5-year
-  inactivity gaps (rebuild the labels
-  with `build_labels.py --gap-years 2 --out output/labels_gap2`, and 5, then pass them as `--labels`).
+  inactivity gaps (rebuild the labels with `build_labels.py --gap-years 2 --out output/labels_gap2`, and 5, then pass them as `--labels`).
 - Later: drug x disease labels would fix multi-program drugs like dactolisib.
 
 ## Intentional choices in the labels (and their limits)

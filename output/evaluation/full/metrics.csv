@@ -1,0 +1,6 @@
+model,setting,test_n,test_yes_rate,test_auroc,test_auprc,test_brier,confirmed_n,confirmed_yes_rate,confirmed_auroc,confirmed_auprc,confirmed_brier,auroc_lo,auroc_hi,auprc_lo,auprc_hi
+base_rate_overall,{},443,0.33,0.5,0.33,0.221,233,0.627,0.5,0.627,0.329,0.5,0.5,0.287,0.372
+base_rate_by_molecule_type,{},443,0.33,0.65,0.436,0.205,233,0.627,0.611,0.694,0.296,0.602,0.696,0.368,0.506
+logistic_l2,"{""clf__C"": 10}",443,0.33,0.726,0.532,0.195,233,0.627,0.69,0.767,0.278,0.677,0.774,0.454,0.616
+logistic_l1,"{""clf__C"": 10}",443,0.33,0.727,0.534,0.195,233,0.627,0.692,0.769,0.279,0.678,0.774,0.456,0.618
+random_forest,"{""clf__max_depth"": 5, ""clf__max_features"": 0.5}",443,0.33,0.753,0.592,0.186,233,0.627,0.725,0.819,0.269,0.704,0.799,0.506,0.675

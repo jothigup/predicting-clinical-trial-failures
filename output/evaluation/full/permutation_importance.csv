@@ -1,0 +1,16 @@
+feature,label,auprc_drop,sd
+n_targets,Number of targets,0.1557,0.0164
+disease_area,Disease area,0.0373,0.0192
+mw_freebase,Molecular weight,0.0317,0.0205
+molecule_type,Molecule type,0.0311,0.0333
+any_randomized,Randomized entry trial,0.0191,0.0095
+num_ro5_violations,Rule-of-5 violations,0.0117,0.0069
+early_p2_is_p2_3,Entry trial is Phase 2/3,0.0095,0.0136
+enrollment_planned_max,Planned enrollment,0.0092,0.0208
+any_placebo_arm,Placebo arm,0.0064,0.0088
+n_countries_max,Number of countries,0.0058,0.0101
+n_sites_max,Number of trial sites,0.0039,0.0273
+sponsor_class,Sponsor type,0.0016,0.0098
+pi_named,Investigator named,-0.0004,0.0016
+n_p1_before_p2,Phase 1 trials before Phase 2,-0.0004,0.0012
+alogp,Fat solubility (logP),-0.0005,0.009

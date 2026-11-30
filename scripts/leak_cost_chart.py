@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Slide chart: how much test AUROC comes from the leaky annotation fields ("cost of the leak").
 
-    python scripts/leak_cost_chart.py --full output/models_full --no-targets output/models_no_targets \
-        --clean output/models --out output/models/leak_cost.png
+    python scripts/leak_cost_chart.py --full output/evaluation/full --no-targets output/evaluation/no_targets \
+        --clean output/evaluation/main --out output/figures/leak_cost.png
+
+Reads metrics.csv from three train_model.py runs; writes the PNG and a CSV with the same numbers.
 """
 import argparse
 from pathlib import Path
@@ -29,6 +31,7 @@ def main():
             rows.append({"feature_set": k, "model": model, "test_auroc": m.loc[model, "test_auroc"],
                          "auroc_lo": m.loc[model, "auroc_lo"], "auroc_hi": m.loc[model, "auroc_hi"]})
     d = pd.DataFrame(rows)
+    a.out.parent.mkdir(parents=True, exist_ok=True)
     d.to_csv(a.out.with_suffix(".csv"), index=False)
 
     import matplotlib

@@ -76,6 +76,14 @@ def main():
         ("ACTUAL enrollment dropped", pd.isna(b.enrollment_planned_max)),
         ("industry flag", a.sponsor_industry and b.sponsor_industry),
     ]
+    again = build(make_db(), window_days=0).set_index("chembl_id")
+    checks.append(("same input gives the same features (ties broken deterministically)",
+                   f.astype(str).equals(again.astype(str))))
+    con = make_db()   # tie: C2's entry trial gets one oncology term next to its diabetes term
+    con.execute("INSERT INTO aact_browse_conditions VALUES ('P2C', 'Lung Neoplasms')")
+    tie = build(con, window_days=0).set_index("chembl_id").loc["C2"]
+    checks.append(("area tie goes to the earlier area in DISEASE_AREAS (oncology before metabolic)",
+                   tie.disease_area == "oncology" and tie.n_disease_areas == 2))
     f365 = build(make_db(), window_days=365).set_index("chembl_id").loc["C1"]
     checks.append(("window 365 picks up the second Phase 2", f365.n_p2_trials_early == 2
                    and f365.enrollment_planned_max == 999))

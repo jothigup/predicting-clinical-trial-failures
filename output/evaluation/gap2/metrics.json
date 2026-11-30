@@ -1,0 +1,144 @@
+[
+  {
+    "model": "base_rate_overall",
+    "setting": {},
+    "train_n": 1338,
+    "feature_set": "clean",
+    "test": {
+      "n": 497,
+      "yes_rate": 0.294,
+      "auroc": 0.5,
+      "auprc": 0.294,
+      "brier": 0.208
+    },
+    "test_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.5,
+      "auprc": 0.577,
+      "brier": 0.317
+    },
+    "trained_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.5,
+      "auprc": 0.577,
+      "brier": 0.244
+    }
+  },
+  {
+    "model": "base_rate_by_molecule_type",
+    "setting": {},
+    "train_n": 1338,
+    "feature_set": "clean",
+    "test": {
+      "n": 497,
+      "yes_rate": 0.294,
+      "auroc": 0.654,
+      "auprc": 0.41,
+      "brier": 0.194
+    },
+    "test_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.623,
+      "auprc": 0.668,
+      "brier": 0.287
+    },
+    "trained_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.564,
+      "auprc": 0.614,
+      "brier": 0.24
+    }
+  },
+  {
+    "model": "logistic_l2",
+    "setting": {
+      "clf__C": 1
+    },
+    "train_n": 1338,
+    "feature_set": "clean",
+    "test": {
+      "n": 497,
+      "yes_rate": 0.294,
+      "auroc": 0.604,
+      "auprc": 0.387,
+      "brier": 0.206
+    },
+    "test_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.575,
+      "auprc": 0.648,
+      "brier": 0.3
+    },
+    "trained_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.648,
+      "auprc": 0.717,
+      "brier": 0.231
+    }
+  },
+  {
+    "model": "logistic_l1",
+    "setting": {
+      "clf__C": 1
+    },
+    "train_n": 1338,
+    "feature_set": "clean",
+    "test": {
+      "n": 497,
+      "yes_rate": 0.294,
+      "auroc": 0.608,
+      "auprc": 0.393,
+      "brier": 0.205
+    },
+    "test_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.58,
+      "auprc": 0.652,
+      "brier": 0.299
+    },
+    "trained_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.653,
+      "auprc": 0.719,
+      "brier": 0.229
+    }
+  },
+  {
+    "model": "random_forest",
+    "setting": {
+      "clf__max_depth": 5,
+      "clf__max_features": 0.5
+    },
+    "train_n": 1338,
+    "feature_set": "clean",
+    "test": {
+      "n": 497,
+      "yes_rate": 0.294,
+      "auroc": 0.652,
+      "auprc": 0.497,
+      "brier": 0.195
+    },
+    "test_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.621,
+      "auprc": 0.721,
+      "brier": 0.285
+    },
+    "trained_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.628,
+      "auprc": 0.713,
+      "brier": 0.237
+    }
+  }
+]

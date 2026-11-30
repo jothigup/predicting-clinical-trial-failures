@@ -5,8 +5,8 @@ Branch: `sam/features-baseline` (on top of `data-cleaning-labeling-new`). Data s
 ## Summary
 
 - **Data leak found and removed.** The drug database fills in a drug's targets and structure mostly after the drug is published or approved. Those fields were partly telling the model how the story ended. The final model leaves them out, along with molecule type.
-- **Main model:** lasso (L1) logistic regression on the clean features. Check model: a shallow random forest. On the 2016-2019 test drugs, lasso scores AUROC 0.612 and the random forest 0.644. The signal from information truly available at Phase 2 entry is real but modest.
-- **Cost of the leak:** with the leaky fields left in, the same models score 0.725 (lasso) and 0.756 (random forest). Chart: `output/models/leak_cost.png`.
+- **Main model:** lasso (L1) logistic regression on the clean features. Check model: a shallow random forest. On the 2016-2019 test drugs, lasso scores AUROC 0.606 and the random forest 0.652. The signal from information truly available at Phase 2 entry is real but modest.
+- **Cost of the leak:** with the leaky fields left in, the same models score 0.727 (lasso) and 0.753 (random forest). Chart: `output/figures/leak_cost.png`.
 - **Features:** 2,568 drugs × 30 columns in `output/features/drug_features.csv`. The clean model uses 23 of them.
 - **Labels:** rebuilt so that the hand-checked approvals in `approvals_manual.csv` are included (15 drugs changed; see below).
 
@@ -30,22 +30,22 @@ python scripts/build_labels.py --db data/trials.duckdb --out output/labels      
 
 python scripts/build_features.py --db data/trials.duckdb --out output/features --labels-csv output/labels/drug_labels.csv
 F=output/features/drug_features.csv
-python scripts/train_model.py --features $F --out output/models                                   # main: clean features (~30 s)
-python scripts/train_model.py --features $F --feature-set no_targets --out output/models_no_targets   # molecule type kept
-python scripts/train_model.py --features $F --feature-set full --out output/models_full               # leaky upper bound
-python scripts/train_model.py --features $F --drop-unknown-type --out output/models_known_type        # disclosed-type subgroup
-python scripts/train_model.py --features $F --labels output/labels_gap2/drug_labels.csv --out output/models_gap2
-python scripts/train_model.py --features $F --labels output/labels_gap5/drug_labels.csv --out output/models_gap5
-python scripts/train_model.py --features $F --confirmed-only --out output/models_confirmed            # inferred "no" labels left out
-python scripts/leak_cost_chart.py --full output/models_full --no-targets output/models_no_targets --clean output/models --out output/models/leak_cost.png
+python scripts/train_model.py --features $F --out output/evaluation/main --figures output/figures                                   # main: clean features (~30 s)
+python scripts/train_model.py --features $F --feature-set no_targets --out output/evaluation/no_targets   # molecule type kept
+python scripts/train_model.py --features $F --feature-set full --out output/evaluation/full               # leaky upper bound
+python scripts/train_model.py --features $F --drop-unknown-type --out output/evaluation/known_type        # disclosed-type subgroup
+python scripts/train_model.py --features $F --labels output/labels_gap2/drug_labels.csv --out output/evaluation/gap2
+python scripts/train_model.py --features $F --labels output/labels_gap5/drug_labels.csv --out output/evaluation/gap5
+python scripts/train_model.py --features $F --confirmed-only --out output/evaluation/confirmed_only            # inferred "no" labels left out
+python scripts/leak_cost_chart.py --full output/evaluation/full --no-targets output/evaluation/no_targets --clean output/evaluation/main --out output/figures/leak_cost.png
 ```
 
 If the EMA download fails, add `--ema data/approvals/2026-11-28/ema_medicines.xlsx` to `build_approvals.py`.
 
-**Behind Zscaler (Duke network).** Python 3.13+ rejects the Zscaler certificate, so the ChEMBL step fails with `CERTIFICATE_VERIFY_FAILED`. To fix it, turn on the operating system's certificate store before the script runs:
+**Behind Zscaler (Duke network).** Python 3.13+ rejects the Zscaler certificate, so the ChEMBL and regulator downloads fail with `CERTIFICATE_VERIFY_FAILED`. Run those steps through `tools/run_with_os_certs.py`. It checks certificates against the operating system's store, where Zscaler's root is installed, so verification stays on:
 
-```python
-from pip._vendor import truststore; truststore.inject_into_ssl()
+```bash
+python tools/run_with_os_certs.py scripts/fetch_chembl_api.py --db data/trials.duckdb
 ```
 
 ## Labels: what changed
@@ -83,7 +83,7 @@ The model uses 1,736 of the 1,842 labelled drugs: 1,293 to train and 443 to test
 - **The effect on targets:** drugs that went on to succeed have more information recorded. Drugs with a target recorded worked 39% of the time, against 21% without one.
 - **The effect on molecule type:** drugs that failed often stay "Unknown" because their structure was never disclosed. Unknown-type drugs worked 7% of the time, against 35% of the rest.
 - **Why it's a leak:** the model was partly learning "this drug became well known", which is information from the future.
-- **The check that settled it:** among the 1,115 drugs that have a target recorded, the target details predict nothing (test AUROC 0.691 with them, 0.696 without). All of their signal is whether the drug was annotated at all.
+- **The check that settled it:** among the 1,115 drugs that have a target recorded, the target details predict nothing (test AUROC 0.679 with them, 0.688 without). All of their signal is whether the drug was annotated at all.
 - **The decision:** we left them out instead of trying to correct them, because no snapshot of the database as it stood at each drug's Phase 2 date exists. Molecule type is left out too, because "Unknown" carries the same bias.
 - **Remaining small risks:**
   - Disease area comes from today's medical-term indexing.
@@ -112,7 +112,7 @@ This follows the AIPI 520 guidance: start with baselines, regularize, split by t
 - **Tuning (training years only):**
   - Expanding windows: train on years before 2013, 2014 or 2015 and validate on that year.
   - The setting with the best mean validation AUPRC wins, is refit on all of 2008-2015, and is scored once on 2016-2019.
-- **Chosen settings (main run):** lasso C=1; random forest max_depth 5, max_features 0.5.
+- **Chosen settings (main run):** lasso C=1; random forest max_depth 5, max_features 0.5 (the same in every sensitivity run).
 - **The test set is now frozen.** The 2016-2019 drugs were looked at during exploration, and several decisions were made after seeing test numbers (the leak checks), so they are not a pristine holdout. Make no more choices based on them. Lasso was fixed as the main model by the panel before these runs, and it stays the main model even though the random forest scored higher.
 - **Left out on purpose:** neural networks, SMOTE, large searches, stacking and ensembles. A validation-only check found that gradient boosting, AdaBoost and ensembles tied with or trailed the random forest.
 
@@ -126,44 +126,42 @@ Test set is 2016-2019. Values are AUROC and AUPRC, with the 95% paired bootstrap
 |---|---|---|---|
 | Base rate, overall | 0.500 | 0.330 | 0.221 |
 | Base rate by molecule type (reference; uses the leaky field) | 0.650 [0.602, 0.696] | 0.436 [0.368, 0.506] | 0.205 |
-| Logistic L2 | 0.605 [0.547, 0.661] | 0.428 [0.356, 0.505] | 0.218 |
-| **Lasso logistic (main)** | **0.612 [0.553, 0.666]** | **0.436 [0.363, 0.515]** | **0.216** |
-| Random forest (check) | 0.644 [0.585, 0.700] | 0.530 [0.447, 0.609] | 0.207 |
+| Logistic L2 | 0.603 [0.543, 0.659] | 0.426 [0.354, 0.506] | 0.218 |
+| **Lasso logistic (main)** | **0.606 [0.546, 0.664]** | **0.432 [0.359, 0.513]** | **0.216** |
+| Random forest (check) | 0.652 [0.593, 0.709] | 0.540 [0.456, 0.620] | 0.206 |
 
-Random forest minus lasso: AUROC [-0.021, 0.087] (could be zero); AUPRC [+0.028, +0.160] (the random forest is better at ranking the likely successes).
+Random forest minus lasso: AUROC [-0.007, +0.100] (could be zero); AUPRC [+0.038, +0.173] (the random forest is better at ranking the likely successes).
 
 **Sensitivity and secondary runs (AUROC / AUPRC)**
 
 | Run | Test drugs (yes rate) | Lasso | Random forest |
 |---|---|---|---|
-| Full features (leaky upper bound) | 443 (33%) | 0.725 / 0.525 | 0.756 / 0.597 |
-| Target fields removed, molecule type kept | 443 (33%) | 0.676 / 0.477 | 0.704 / 0.551 |
-| **Clean (main)** | 443 (33%) | **0.612 / 0.436** | **0.644 / 0.530** |
-| Disclosed-type subgroup, clean features | 395 (36%) | 0.620 / 0.468 | 0.672 / 0.551 |
-| 2-year inactivity gap, clean | 497 (29%) | 0.612 / 0.394 | 0.662 / 0.503 |
-| 5-year inactivity gap, clean | 336 (44%) | 0.619 / 0.551 | 0.658 / 0.650 |
-| Confirmed labels only (inferred "no" left out), clean | 233 (63%) | 0.646 / 0.761 | 0.635 / 0.773 |
+| Full features (leaky upper bound) | 443 (33%) | 0.727 / 0.534 | 0.753 / 0.592 |
+| Target fields removed, molecule type kept | 443 (33%) | 0.657 / 0.461 | 0.705 / 0.550 |
+| **Clean (main)** | 443 (33%) | **0.606 / 0.432** | **0.652 / 0.540** |
+| Disclosed-type subgroup, clean features | 395 (36%) | 0.619 / 0.466 | 0.663 / 0.539 |
+| 2-year inactivity gap, clean | 497 (29%) | 0.608 / 0.393 | 0.652 / 0.497 |
+| 5-year inactivity gap, clean | 336 (44%) | 0.607 / 0.557 | 0.654 / 0.646 |
+| Confirmed labels only (inferred "no" left out), clean | 233 (63%) | 0.639 / 0.750 | 0.623 / 0.754 |
 
 Things to know:
 
 - The clean models beat the overall base rate in every run, but not by much. The model with the leak looked about 0.1 AUROC better than it really is.
-- The old molecule-type base rate (0.650) scores about as well as the clean random forest. That is the leak again: it relies on "Unknown" molecule type. It is shown for reference only.
+- The old molecule-type base rate (0.650) scores about as well as the clean random forest (0.652). That is the leak again: it relies on "Unknown" molecule type. It is shown for reference only.
 - The disclosed-type subgroup and the gap runs give the same picture.
 - The confirmed-only run has a different yes rate (63%), so its AUPRC can't be compared with the others.
-- **Calibration** (`output/models/calibration.png`): both models predict chances only between about 0.15 and 0.6, and they sit roughly on the diagonal. A narrow range like this is expected when the signal is weak.
-- **What the lasso relies on** (`output/models/permutation_importance.png`, measured on 2015 validation drugs):
+- **Calibration** (`output/figures/calibration.png`): both models predict chances only between about 0.15 and 0.6, and they sit roughly on the diagonal. A narrow range like this is expected when the signal is weak.
+- **What the lasso relies on** (`output/figures/permutation_importance.png`, measured on 2015 validation drugs):
   - disease area (hematology and metabolic are more likely to succeed; ophthalmology and respiratory less likely);
   - whether the entry trial is a Phase 2/3 or randomized;
   - a few physicochemical properties.
   These are associations, not causes, and the error bars are wide.
 - The intervals cover only sampling of the test drugs. They do not include label noise or the earlier looks at the test years.
 
-Files in each `output/models*/` folder:
+Output layout:
 
-- `metrics.csv`, `metrics.json`, `bootstrap_ci.csv` and `cv_scores.csv`.
-- `logistic_l1_coefficients.csv` and `logistic_l2_coefficients.csv`.
-- `calibration.png`.
-- For the main run only: `permutation_importance.png` / `.csv`, and `leak_cost.png` / `.csv` (from `leak_cost_chart.py`).
+- `output/evaluation/<run>/` (`main`, `no_targets`, `full`, `known_type`, `gap2`, `gap5`, `confirmed_only`): `metrics.csv`, `metrics.json`, `bootstrap_ci.csv`, `cv_scores.csv`, `logistic_l1_coefficients.csv` and `logistic_l2_coefficients.csv`. Each run also has `permutation_importance.csv`. The sensitivity runs keep their `calibration.png` and `permutation_importance.png` in their own folder.
+- `output/figures/`: the slide charts for the main run (`calibration.png`, `permutation_importance.png`) and `leak_cost.png` / `.csv`.
 
 ## Kuba's to-do
 
