@@ -1,0 +1,113 @@
+[
+  {
+    "model": "base_rate_by_molecule_type",
+    "setting": {},
+    "train_n": 1338,
+    "test": {
+      "n": 497,
+      "yes_rate": 0.294,
+      "auroc": 0.654,
+      "auprc": 0.41,
+      "brier": 0.194
+    },
+    "test_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.623,
+      "auprc": 0.668,
+      "brier": 0.287
+    },
+    "trained_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.564,
+      "auprc": 0.614,
+      "brier": 0.24
+    }
+  },
+  {
+    "model": "logistic_l2",
+    "setting": {
+      "clf__C": 10
+    },
+    "train_n": 1338,
+    "test": {
+      "n": 497,
+      "yes_rate": 0.294,
+      "auroc": 0.731,
+      "auprc": 0.491,
+      "brier": 0.184
+    },
+    "test_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.696,
+      "auprc": 0.731,
+      "brier": 0.271
+    },
+    "trained_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.708,
+      "auprc": 0.753,
+      "brier": 0.213
+    }
+  },
+  {
+    "model": "logistic_l1",
+    "setting": {
+      "clf__C": 10
+    },
+    "train_n": 1338,
+    "test": {
+      "n": 497,
+      "yes_rate": 0.294,
+      "auroc": 0.732,
+      "auprc": 0.492,
+      "brier": 0.184
+    },
+    "test_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.696,
+      "auprc": 0.729,
+      "brier": 0.271
+    },
+    "trained_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.709,
+      "auprc": 0.754,
+      "brier": 0.213
+    }
+  },
+  {
+    "model": "random_forest",
+    "setting": {
+      "clf__min_samples_leaf": 5,
+      "clf__max_features": "sqrt"
+    },
+    "train_n": 1338,
+    "test": {
+      "n": 497,
+      "yes_rate": 0.294,
+      "auroc": 0.774,
+      "auprc": 0.593,
+      "brier": 0.171
+    },
+    "test_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.766,
+      "auprc": 0.822,
+      "brier": 0.251
+    },
+    "trained_confirmed_only": {
+      "n": 253,
+      "yes_rate": 0.577,
+      "auroc": 0.713,
+      "auprc": 0.778,
+      "brier": 0.217
+    }
+  }
+]

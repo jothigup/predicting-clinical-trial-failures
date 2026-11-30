@@ -3,16 +3,16 @@
 Builds a cohort of every drug that entered Phase 2 in 2008-2019, labels whether its trials worked
 (`trials_worked` yes / no), and - next - builds features and a model to predict that label.
 
-**Status:** steps 1-7 (data and labels) are done. Steps 8-10 (features, model, evaluation) are to do;
-their slots are marked **TO DO** below.
+**Status:** steps 1-10 have a working version: data, labels, features, a tuned random forest with
+baselines, and its evaluation. Further model comparisons are the next step.
 
 | Stage | Steps | Status | Main output |
 |---|---|---|---|
 | Data | 1-5 | done | `data/trials.duckdb` |
 | Labels | 6-7 | done | `output/labels/drug_labels.csv` |
 | Features | 8 | first version (sam) | `output/features/drug_features.csv` |
-| Model | 9 | baselines (sam); more models to add | `output/models/` |
-| Evaluation | 10 | TO DO | `output/evaluation/` |
+| Model | 9 | tuned random forest + baselines (sam); more models to add | `output/models/` |
+| Evaluation | 10 | built into step 9 | `output/models/` |
 
 Everything lives in one local DuckDB file - no database server, no large downloads.
 
@@ -28,6 +28,7 @@ python tests/test_labels.py
 python tests/test_approvals.py
 python tests/test_results.py
 python tests/test_features.py
+python tests/test_train_model.py
 
 # 1. Trials from the ClinicalTrials.gov API (resumable - re-run the same command if it stops)
 python scripts/fetch_ctgov.py fetch --out data/ctgov_snapshots/2026-11-26
@@ -55,11 +56,15 @@ python scripts/compare_spot_check.py --labels output/labels/drug_labels.csv --tr
 # ---- Modelling (see "Steps 8-10" below) ----
 # 8. Features: one row per drug, using only data from on or before its first Phase 2
 python scripts/build_features.py --db data/trials.duckdb --out output/features
-# 9. Train + evaluate on the time split (first Phase 2 2008-2015 train, 2016-2019 test).
-#    Without --features it runs the molecule-type baseline straight from drug_labels.csv.
+#    (add --labels-csv output/labels/drug_labels.csv to take the cohort from the labels file)
+# 9-10. Tune on 2008-2015 (expanding time windows), refit, score once on 2016-2019, and write metrics,
+#    bootstrap CIs, a calibration plot and random forest importance (~1 minute)
 python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels/drug_labels.csv --out output/models
-# 10. Evaluate: test-set metrics, baseline, confirmed-labels-only and 2/5-year-gap checks
-# python scripts/evaluate_model.py --models output/models --out output/evaluation
+#    Sensitivity checks: Unknown molecule type left out, and 2/5-year inactivity gaps
+python scripts/train_model.py --features output/features/drug_features.csv --drop-unknown-type --out output/models_no_unknown
+python scripts/build_labels.py --db data/trials.duckdb --gap-years 2 --out output/labels_gap2   # then the same for 5
+python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels_gap2/drug_labels.csv --out output/models_gap2
+# Run the main build_labels.py (step 6) last: each run rewrites the drug_labels table in the database.
 ```
 
 Disk: a few GB at most. Use today's date in the snapshot folder name.
@@ -86,9 +91,8 @@ your-project/
 │   ├── fetch_results.py             # 5. posted trial results (primary endpoint met / not met)
 │   ├── build_labels.py              # 6. trials_worked + success labels
 │   ├── compare_spot_check.py        # 7. score the labels against spot_check_truth.csv
-│   ├── build_features.py            # 8. TO DO: feature table, one row per drug
-│   ├── train_model.py               # 9. TO DO: train on the time split
-│   └── evaluate_model.py            # 10. TO DO: metrics and sensitivity checks
+│   ├── build_features.py            # 8. feature table, one row per drug
+│   └── train_model.py               # 9-10. tune, train and evaluate on the time split
 │
 ├── notebooks/                       # TO DO (optional): exploration, figures for the writeup
 │
@@ -100,7 +104,8 @@ your-project/
 │   ├── test_approvals.py
 │   ├── test_results.py
 │   ├── test_labels.py
-│   └── test_features.py             # TO DO: e.g. no feature dated after first_p2_start
+│   ├── test_features.py             # no feature dated after first_p2_start
+│   └── test_train_model.py          # time split; tuning never sees the test years
 │
 ├── data/                            # created by the scripts - NOT committed
 │   ├── trials.duckdb                # the database: every table, incl. drug_labels
@@ -313,17 +318,13 @@ about 90% agreement on scored drugs, no `yes`/`no` swaps you can't explain, and 
 
 ## Steps 8-10 - features and modelling
 
-Step 8 and the baselines for step 9 are built (`build_features.py`, `train_model.py`, `tests/test_features.py`).
-`train_model.py` also runs the confirmed-labels-only check. For the 2/5-year gap check, rebuild the labels
-with `--gap-years` and pass that file as `--labels`. New models go in `MODELS` in `train_model.py`.
+Step 8 builds the feature table (`build_features.py`, checked by `tests/test_features.py`). Steps 9 and 10 are
+one script, `train_model.py` (checked by `tests/test_train_model.py`). Results, the chosen settings and how to
+add models are in `docs/handoff_kuba.md`.
 
 Leakage rules the feature code follows: only trials that started by `first_p2_start` (`--window-days` widens
 this, default 0); ACTUAL enrollment is dropped because terminated trials report small actual counts; ChEMBL
 route flags and `first_in_class` are left out because they come from approved products.
-
-First result (molecule type only, from `drug_labels.csv`): test AUROC 0.66, AUPRC 0.43, yes rate 32%.
-Most of that comes from `molecule_type = Unknown` (strongly "no"), which may reflect ChEMBL curating failed
-drugs less, not biology. Worth checking before trusting it.
 
 ### Step 8 - features (`build_features.py`)
 
@@ -341,16 +342,25 @@ drugs less, not biology. Worth checking before trusting it.
 - **Training rows:** `trials_worked` = yes or no. Drop blanks (unknown, not failures) and drugs whose
   `activity_basis` = "all trials (no industry trials)" (mostly academic studies of substances).
 - **Time split, not random:** train on first Phase 2 in 2008-2015, test on 2016-2019.
-- Start with a simple baseline (base rate; logistic regression) before anything complex.
+- **Models** (`MODELS`): molecule-type base rate, logistic regression (L2 and L1), and the main model, a
+  random forest. Preprocessing is fit on training data only: one-hot categories (Unknown kept as its own
+  category), median-filled numbers with a was-missing flag, and scaling for logistic regression only. The
+  duplicate columns `sponsor_industry` and `had_p1_registered` are not used.
+- **Tuning** uses only the training years, with expanding windows: train on years before 2013, 2014 and
+  2015 and validate on that year. The setting with the best mean validation AUPRC is refit on all of
+  2008-2015 and scored once on the test years. The test years were looked at during early exploration,
+  so do not tune on them further.
 
-### Step 10 - evaluation (`evaluate_model.py`)
+### Step 10 - evaluation (inside `train_model.py`)
 
-- Test-set metrics against the baseline (the yes rate differs by molecule type and by year).
-- **Confirmed labels only** (`trials_worked_evidence` = confirmed): if results hold, inferred "no" labels
-  aren't distorting things.
-- **2- and 5-year inactivity gaps:** rebuild the labels with `build_labels.py --gap-years 2 --out
-  output/labels_gap2` (and `5`, `labels_gap5`), retrain, and compare - this shows how sensitive results are to
-  the inactivity rule.
+- `metrics.csv` / `metrics.json`: test AUROC, AUPRC and Brier score for every model, with paired bootstrap
+  95% CIs (`bootstrap_ci.csv`, including random forest minus logistic regression).
+- **Confirmed labels only** (`trials_worked_evidence` = confirmed): scored on confirmed test drugs, and
+  retrained on confirmed labels (in `metrics.json`).
+- `calibration.png`, `permutation_importance.png` / `.csv` (random forest, validation year 2015),
+  `logistic_l2_coefficients.csv`, `cv_scores.csv` (every tuning setting).
+- **Sensitivity checks:** `--drop-unknown-type`, and the 2- and 5-year inactivity gaps (rebuild the labels
+  with `build_labels.py --gap-years 2 --out output/labels_gap2`, and 5, then pass them as `--labels`).
 - Later: drug x disease labels would fix multi-program drugs like dactolisib.
 
 ## Intentional choices in the labels (and their limits)
@@ -530,6 +540,8 @@ They're optional: the pipeline runs without them.
 | `tests/test_results.py` | Trial results: p-value parsing (`<0.001`, `0,02`, `≤`), met / not met / no test / no results (secondary outcomes ignored), fetching by trial ID from a fake server with field-selection fallback, resume without refetching | seconds |
 | `tests/test_api_fetch.py` | Fetching from ClinicalTrials.gov against a fake local server: paging, retry after rate limiting, fallback when field selection is rejected | ~30 s |
 | `tests/test_chembl_api.py` | Fetching from ChEMBL with the official client against a fake server: chunked paging, retries, resume from cache, and stopping safely if a filter is ignored | ~1 min |
+| `tests/test_features.py` | Feature table on a tiny database: trials after the first Phase 2 never count, actual enrollment is dropped | seconds |
+| `tests/test_train_model.py` | Time split, tuning windows that never see the 2016-2019 test years, duplicate columns left out, one tune-and-score pass, paired bootstrap | seconds |
 
 Each ends with `ALL CHECKS PASSED`. If one fails, it stops with the check that didn't match - send
 that message. The tests find the scripts automatically, whether `scripts/` sits next to `tests/` (the

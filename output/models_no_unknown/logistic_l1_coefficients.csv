@@ -1,0 +1,84 @@
+,coef
+num__missingindicator_n_targets,-1.085383314506202
+cat__disease_area_ophthalmology,-1.0085164180409654
+cat__disease_area_respiratory,-0.9750383902890788
+cat__action_type_ACTIVATOR,-0.9476926069606666
+cat__early_p2_is_p2_3_False,-0.8825748765472607
+cat__action_type_MODULATOR,-0.8032264045103696
+cat__molecule_type_infrequent_sklearn,-0.6211913895627454
+cat__any_blinded_False,-0.6060413057643635
+cat__any_randomized_True,-0.5165393042289996
+cat__molecule_type_Antibody drug conjugate,-0.5036821857540037
+cat__target_type_NUCLEIC-ACID,-0.4922766487509085
+cat__molecule_type_Cell,-0.4407163664137943
+cat__action_type_ANTAGONIST,-0.37460435382466273
+cat__sponsor_class_INDUSTRY,-0.2986581602558641
+cat__target_type_PROTEIN COMPLEX GROUP,-0.2982444784928916
+cat__any_placebo_arm_True,-0.2782675485783074
+num__sponsor_prior_trials,-0.2626328435279034
+cat__disease_area_neuro_psych,-0.21977087282864766
+cat__disease_area_cardiovascular,-0.1519317028918695
+cat__disease_area_immunology,-0.14963041027322302
+num__num_ro5_violations,-0.130877405639734
+cat__pi_first_timer_False,-0.11160945973358193
+cat__action_type_infrequent_sklearn,-0.07793242627677686
+num__n_p1_before_p2,-0.061282552614301135
+num__mw_freebase,-0.05203135579292515
+cat__molecule_type_Antibody,-0.049562534531373825
+cat__pi_named_True,-0.047530394967419246
+num__n_sites_max,-0.0366953253447998
+num__qed_weighted,-0.03284721187687717
+num__missingindicator_alogp,-0.01802817550109268
+num__missingindicator_qed_weighted,-0.014503979859790544
+num__missingindicator_hbd,-0.0005554148273472398
+num__missingindicator_num_ro5_violations,-2.281851528145286e-05
+num__missingindicator_psa,-3.872184055332556e-06
+num__missingindicator_hba,-6.114556703104776e-07
+cat__target_type_SINGLE PROTEIN,0.0
+cat__target_type_PROTEIN FAMILY,0.0
+cat__any_randomized_False,0.0
+cat__molecule_type_Enzyme,0.0
+cat__action_type_AGONIST,0.0
+cat__any_blinded_True,0.0
+cat__pi_first_timer_missing,0.0
+cat__pi_first_timer_True,0.0
+cat__pi_named_False,0.0
+cat__disease_area_missing,0.0
+cat__disease_area_oncology,0.0
+cat__any_placebo_arm_False,0.0
+cat__sponsor_class_OTHER,0.0
+cat__sponsor_class_infrequent_sklearn,0.0
+num__n_targets,0.012487377000517658
+cat__disease_area_renal_gi,0.012681311440534398
+num__missingindicator_n_sites_max,0.026688525446494072
+num__missingindicator_n_disease_areas,0.03753875431109164
+num__pi_prior_trials_max,0.040218246351311146
+cat__any_randomized_infrequent_sklearn,0.04365435142979195
+num__hbd,0.05401962486880729
+num__n_disease_areas,0.0550330922677807
+cat__action_type_INHIBITOR,0.08645224111633562
+num__n_p2_trials_early,0.08977156935549803
+cat__disease_area_infectious,0.09192433224243102
+num__missingindicator_n_countries_max,0.09651689179452741
+num__hba,0.10859033885616841
+num__psa,0.1329287247841943
+num__alogp,0.14197324971500827
+num__missingindicator_enrollment_planned_max,0.14590410141210108
+cat__early_p2_is_p2_3_True,0.1794621056395902
+cat__target_type_infrequent_sklearn,0.19212867031574796
+num__n_countries_max,0.2484886781849783
+cat__sponsor_class_NIH,0.2814803340583757
+cat__molecule_type_Protein,0.30250469510314765
+cat__molecule_type_Oligonucleotide,0.31982687887107464
+num__enrollment_planned_max,0.38456572524858457
+num__missingindicator_mw_freebase,0.40648006327742464
+cat__disease_area_other,0.49129592181388804
+cat__disease_area_metabolic,0.5956219677968134
+cat__target_type_missing,0.6532343034328698
+cat__molecule_type_Gene,0.7859496977560895
+cat__action_type_missing,0.796818564276501
+cat__molecule_type_Small molecule,0.8397778541128222
+cat__target_type_PROTEIN COMPLEX,0.8456150446254208
+cat__action_type_BINDING AGENT,1.3610028713516098
+cat__disease_area_hematology,1.8126037644926285
+cat__action_type_HYDROLYTIC ENZYME,2.0550228953445475

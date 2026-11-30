@@ -1,3 +1,5 @@
-model,test_n,test_yes_rate,test_auroc,test_auprc,test_brier,confirmed_n,confirmed_yes_rate,confirmed_auroc,confirmed_auprc,confirmed_brier
-base_rate_by_molecule_type,497,0.294,0.654,0.41,0.194,253,0.577,0.623,0.668,0.287
-logistic_regression,497,0.294,0.743,0.493,0.181,253,0.577,0.72,0.745,0.265
+model,setting,test_n,test_yes_rate,test_auroc,test_auprc,test_brier,confirmed_n,confirmed_yes_rate,confirmed_auroc,confirmed_auprc,confirmed_brier,auroc_lo,auroc_hi,auprc_lo,auprc_hi
+base_rate_by_molecule_type,{},497,0.294,0.654,0.41,0.194,253,0.577,0.623,0.668,0.287,0.606,0.703,0.347,0.483
+logistic_l2,"{""clf__C"": 10}",497,0.294,0.731,0.491,0.184,253,0.577,0.696,0.731,0.271,0.683,0.778,0.415,0.581
+logistic_l1,"{""clf__C"": 10}",497,0.294,0.732,0.492,0.184,253,0.577,0.696,0.729,0.271,0.684,0.778,0.413,0.583
+random_forest,"{""clf__min_samples_leaf"": 5, ""clf__max_features"": ""sqrt""}",497,0.294,0.774,0.593,0.171,253,0.577,0.766,0.822,0.251,0.729,0.82,0.51,0.673

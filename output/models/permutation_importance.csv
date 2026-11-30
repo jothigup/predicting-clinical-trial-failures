@@ -1,0 +1,16 @@
+feature,label,auprc_drop,sd
+n_targets,Number of targets,0.0751,0.0311
+molecule_type,Molecule type,0.0464,0.0306
+any_randomized,Randomized entry trial,0.0362,0.016
+sponsor_prior_trials,Sponsor's prior trials,0.0302,0.0311
+mw_freebase,Molecular weight,0.0145,0.0163
+target_type,Target type,0.0133,0.0242
+action_type,How the drug acts on its target,0.0124,0.0246
+enrollment_planned_max,Planned enrollment,0.0099,0.0133
+any_placebo_arm,Placebo arm,0.0096,0.0231
+n_p1_before_p2,Phase 1 trials before Phase 2,0.0074,0.0104
+hba,H-bond acceptors,0.0048,0.0157
+n_sites_max,Number of trial sites,0.0042,0.0222
+psa,Polar surface area,0.0034,0.0142
+sponsor_class,Sponsor type,0.0017,0.0058
+hbd,H-bond donors,0.0013,0.0126
