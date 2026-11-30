@@ -1,0 +1,39 @@
+window_days=0; 2572 drugs; 30 features
+
+                         count unique             top  freq         mean          std     min      25%      50%       75%      max
+chembl_id                 2572   2572   CHEMBL3137343     1          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+molecule_type             2572     11  Small molecule  1535          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+first_p2_year           2572.0    NaN             NaN   NaN  2013.404743     3.556274  2008.0   2010.0   2013.0    2017.0   2019.0
+n_p2_trials_early       2572.0    NaN             NaN   NaN     1.022939     0.162208     1.0      1.0      1.0       1.0      4.0
+early_p2_is_p2_3          2572      2           False  2469          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+any_randomized            2558      2            True  1646          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+any_blinded               2572      2            True  1337          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+any_placebo_arm           2572      2           False  1525          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+enrollment_planned_max   278.0   <NA>            <NA>  <NA>        723.5  1507.953422     5.0     50.0    109.5     334.0   6452.0
+sponsor_class             2572      7        INDUSTRY  2123          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+sponsor_prior_trials    2572.0    NaN             NaN   NaN   278.848756   517.503531     0.0      2.0     19.0     289.0   2879.0
+n_p1_before_p2          2572.0    NaN             NaN   NaN     0.940124     1.373582     0.0      0.0      0.0       1.0     11.0
+n_sites_max             2448.0    NaN             NaN   NaN    21.770016    56.035533     1.0      2.0      9.0      26.0   1410.0
+n_countries_max         2448.0    NaN             NaN   NaN     3.213644     3.898763     1.0      1.0      1.0       4.0     35.0
+disease_area              2305     11        oncology   761          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+n_disease_areas         2305.0    NaN             NaN   NaN     1.229067     0.478284     1.0      1.0      1.0       1.0      4.0
+pi_named                  2572      2            True  1596          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+pi_prior_trials_max     2572.0    NaN             NaN   NaN    52.052877   212.979415     0.0      0.0      0.0       1.0   1705.0
+pi_first_timer            1596      2            True   867          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+n_targets               1517.0    NaN             NaN   NaN     1.219512     0.754888     0.0      1.0      1.0       1.0     15.0
+action_type               1469     29       INHIBITOR   815          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+target_type               1469     14  SINGLE PROTEIN  1132          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+mw_freebase             1600.0    NaN             NaN   NaN     494.4215   365.066773   28.05  352.245  433.115    527.45  5109.44
+alogp                   1484.0    NaN             NaN   NaN     3.273437      2.35575    -6.7      2.1     3.44      4.64     14.1
+psa                     1484.0    NaN             NaN   NaN    96.382864    48.908144     0.0   67.445   91.655  113.1725    458.3
+hba                     1484.0    NaN             NaN   NaN     6.006065     2.725834     0.0      4.0      6.0       8.0     20.0
+hbd                     1484.0    NaN             NaN   NaN     2.075472      1.78809     0.0      1.0      2.0       3.0     16.0
+num_ro5_violations      1484.0    NaN             NaN   NaN     0.555256     0.820534     0.0      0.0      0.0       1.0      3.0
+qed_weighted            1484.0    NaN             NaN   NaN     0.493349     0.211334    0.02     0.34     0.49      0.66     0.94
+had_p1_registered         2572      2           False  1318          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+sponsor_industry          2572      2            True  2123          NaN          NaN     NaN      NaN      NaN       NaN      NaN
+
+Notes:
+  n_sites_max: final registered site list; may change after entry
+  n_countries_max: final registered country list; may change after entry
+  enrollment_planned_max: ANTICIPATED enrollment only; ACTUAL counts are dropped (leak termination)

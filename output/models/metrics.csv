@@ -1,0 +1,3 @@
+model,test_n,test_yes_rate,test_auroc,test_auprc,test_brier,confirmed_n,confirmed_yes_rate,confirmed_auroc,confirmed_auprc,confirmed_brier
+base_rate_by_molecule_type,443,0.323,0.655,0.434,0.203,230,0.622,0.615,0.693,0.297
+logistic_regression,443,0.323,0.746,0.535,0.187,230,0.622,0.714,0.774,0.273
