@@ -32,8 +32,8 @@ Not scored (unknown in the key) - what the pipeline says:
   LAFUVITUG                pipeline=no           development stopped, no reason given
   MVT-5873                 pipeline=in_progress  in progress
 
-Overall (2,572 cohort drugs):
-  labelled 1,846  (yes 552, no 1,294); blank 726
-  trials_worked = yes rate: 29.9%  (compare: published Phase 2 -> approval ~15%, Phase 2 -> Phase 3 ~30-40%)
+Overall (2,568 cohort drugs):
+  labelled 1,842  (yes 563, no 1,279); blank 726
+  trials_worked = yes rate: 30.6%  (compare: published Phase 2 -> approval ~15%, Phase 2 -> Phase 3 ~30-40%)
   'no' labels that are inferred (development stopped, no stated failure): 72%
   drugs moved from in_progress to failed by the industry-only activity rule: 84

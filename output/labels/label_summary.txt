@@ -1,119 +1,119 @@
 Drug labels summary  (build_labels.py v4)
 ==================================================
-As of 2026-11-27; failure gap 3 years; cohort = first Phase 2 in 2008-2019
+As of 2026-11-29; failure gap 3 years; cohort = first Phase 2 in 2008-2019
 Approval data: regulators (build_approvals.py) + ChEMBL
 
 All Phase 2 drugs:
 exclusion_reason
 Phase 3 before first Phase 2        176
-approved before first Phase 2      1048
+approved before first Phase 2      1052
 first Phase 2 outside 2008-2019    2598
-in cohort                          2572
+in cohort                          2568
 no Phase 2 start date                43
 
-Cohort (2,572 drugs) - Phase 2 label:
+Cohort (2,568 drugs) - Phase 2 label:
 phase2_label
 advanced       1170
-failed         1064
+failed         1060
 in_progress     338
-Phase 2 -> 3 rate among resolved drugs: 52.4%  (published industry estimates ~30-40%)
+Phase 2 -> 3 rate among resolved drugs: 52.5%  (published industry estimates ~30-40%)
 
 How 'advanced' drugs advanced:
 advanced_via
-phase 3                     999
-phase 2/3 trial only        143
-approved without phase 3     28
+phase 3                     998
+phase 2/3 trial only        142
+approved without phase 3     30
 
 Cohort - market label:
 market_label
-not_approved               1327
+not_approved               1312
 in_progress                 750
-approved                    479
+approved                    490
 approved (date unknown)      16
-Reached market among resolved drugs: 26.5%  (published Phase 2 -> approval ~15%)
+Reached market among resolved drugs: 27.2%  (published Phase 2 -> approval ~15%)
 
 FINAL LABEL - success (yes = approved and the approval held; no = failed or approval withdrawn for safety / failed confirmation; blank = in progress, leave out of training):
 success
-no                      1331
+no                      1316
 (blank: in progress)     766
-yes                      475
-Success rate among labelled drugs: 26.3%
+yes                      486
+Success rate among labelled drugs: 27.0%
 Why 'no':
 success_reason
-failed in Phase 2                                                                1058
-advanced past Phase 2, never approved                                             269
+failed in Phase 2                                                                1054
+advanced past Phase 2, never approved                                             258
 approved, then withdrawn: accelerated approval withdrawn (confirmatory trial)       4
 
 MAIN LABEL - trials_worked (yes = evidence strong enough for approval or further development; no = it wasn't, incl. modest efficacy then discontinued; blank = in progress / unknown):
 trials_worked
-no         1294
+no         1279
 (blank)     726
-yes         552
-trials_worked = yes among labelled drugs: 29.9%
+yes         563
+trials_worked = yes among labelled drugs: 30.6%
 By evidence (confirmed = approval, posted results, stated efficacy/safety stop or refusal; inferred = development simply stopped):
 trials_worked_evidence    -  confirmed  inferred
 trials_worked                                   
 (blank)                 726          0         0
-no                        0        362       932
-yes                       0        552         0
+no                        0        360       919
+yes                       0        563         0
 Reasons:
 trials_worked_reason
-development stopped, no reason given                                                             626
-approved                                                                                         475
+development stopped, no reason given                                                             623
+approved                                                                                         486
 in progress (past Phase 2)                                                                       374
 in progress                                                                                      336
 Phase 2 failed: primary endpoint not met                                                         170
-reached Phase 3, never approved, no posted results                                               165
+reached Phase 3, never approved, no posted results                                               156
 Phase 2 failed: stopped for efficacy/safety                                                      121
 Phase 3 primary endpoint met (posted results)                                                     77
 development stopped (business decision stated)                                                    76
-Phase 2 positive on a primary endpoint but development stopped (modest efficacy or strategic)     65
-Phase 3 failed: primary endpoint not met                                                          43
-Phase 3 failed: stopped for efficacy/safety                                                       24
+Phase 2 positive on a primary endpoint but development stopped (modest efficacy or strategic)     64
+Phase 3 failed: primary endpoint not met                                                          42
+Phase 3 failed: stopped for efficacy/safety                                                       23
 approved somewhere, date unknown                                                                  16
 approved, then withdrawn: accelerated approval withdrawn (confirmatory trial)                      4
 
-Activity rule: industry trials 2,375, all trials (no industry trials) 197
+Activity rule: industry trials 2,372, all trials (no industry trials) 196
 Phase 2 label, industry-only activity (rows) vs all sponsors (columns):
 phase2_label_all_sponsors  advanced  failed  in_progress
 phase2_label                                            
 advanced                       1170       0            0
-failed                            0     980           84
+failed                            0     976           84
 in_progress                       0       1          337
 Approved somewhere but date unknown (left blank): 16
-'No' drugs whose trials ran mostly outside countries we have approval data for (check for approvals we can't see; possible_missing_approvals.csv): 86
-Drugs with posted results on at least one Phase 2/3 trial: 1,777
+'No' drugs whose trials ran mostly outside countries we have approval data for (check for approvals we can't see; possible_missing_approvals.csv): 71
+Drugs with posted results on at least one Phase 2/3 trial: 1,776
 
 Sensitivity to the failure gap (cohort):
     gap  advanced  failed  in_progress P2->P3 rate market rate
-2 years      1170    1143          259       50.6%       24.7%
-3 years      1170    1064          338       52.4%       26.5%
-5 years      1170     895          507       56.7%       30.6%
-Drugs whose Phase 2 label differs between a 2- and 5-year gap: 248
+2 years      1170    1139          259       50.7%       25.3%
+3 years      1170    1060          338       52.5%       27.2%
+5 years      1170     893          505       56.7%       31.2%
+Drugs whose Phase 2 label differs between a 2- and 5-year gap: 246
 
 Phase 2 -> 3 rate by first-Phase-2 year (resolved drugs):
                resolved   rate
 first_p2_year                 
-2008                241  46.9%
-2009                211  47.9%
+2008                240  47.1%
+2009                210  47.6%
 2010                236  50.8%
 2011                177  52.0%
-2012                185  48.1%
-2013                168  53.0%
+2012                185  48.6%
+2013                167  53.3%
 2014                169  52.7%
-2015                172  57.6%
+2015                171  57.3%
 2016                180  56.7%
 2017                165  51.5%
 2018                171  60.2%
-2019                159  55.3%
+2019                159  56.0%
 
 Phase 2 -> 3 rate by molecule type (resolved drugs, n >= 20):
                          resolved   rate
 molecule_type                           
-Small molecule               1329  50.5%
-Antibody                      308  66.9%
+Small molecule               1327  50.6%
+Antibody                      307  67.1%
 Unknown                       265  30.9%
-Protein                       158  61.4%
+Protein                       157  61.8%
 Oligonucleotide                40  62.5%
 Antibody drug conjugate        36  58.3%
 Gene                           34  79.4%
@@ -122,7 +122,7 @@ Cell                           24  54.2%
 
 Failed drugs - primary stop reason of their Phase 2 trials:
 primary_stop_reason
-completed (none stopped)    599
+completed (none stopped)    595
 safety                       94
 other                        89
 business                     83
