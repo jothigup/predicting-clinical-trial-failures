@@ -225,8 +225,14 @@ def main():
     ap.add_argument("--out", default="output/features", type=Path)
     ap.add_argument("--window-days", default=0, type=int,
                     help="count trials starting up to this many days after the first Phase 2 (default 0)")
+    ap.add_argument("--labels-csv", default=None, type=Path,
+                    help="use this labels file (e.g. Jothi's committed drug_labels.csv) as the cohort instead of "
+                         "the drug_labels table, so features match the labels exactly")
     a = ap.parse_args()
     con = duckdb.connect(str(a.db))
+    if a.labels_csv:
+        con.execute("CREATE OR REPLACE TEMP TABLE drug_labels AS SELECT * FROM read_csv_auto(?, all_varchar=true)",
+                    [str(a.labels_csv)])
     df = build(con, a.window_days)
     con.execute("CREATE OR REPLACE TABLE drug_features AS SELECT * FROM df")
     a.out.mkdir(parents=True, exist_ok=True)

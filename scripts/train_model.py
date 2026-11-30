@@ -34,8 +34,10 @@ TEST_YEARS = (2016, 2019)
 DROP = {"chembl_id", "first_p2_year", "y"}
 
 
-def load(labels: Path, features: Path | None) -> pd.DataFrame:
+def load(labels: Path, features: Path | None, drop_unknown_type: bool = False) -> pd.DataFrame:
     lab = pd.read_csv(labels)
+    if drop_unknown_type:   # sensitivity check: "Unknown" may reflect ChEMBL curation, not the drug
+        lab = lab[lab["molecule_type"].fillna("Unknown").ne("Unknown")]
     lab = lab[lab["exclusion_reason"].isna()
               & lab["trials_worked"].isin(["yes", "no"])
               & lab["activity_basis"].eq("industry trials")].copy()
@@ -131,9 +133,11 @@ def main():
     ap.add_argument("--features", default=None, type=Path)
     ap.add_argument("--out", default="output/models", type=Path)
     ap.add_argument("--models", nargs="*", default=list(MODELS))
+    ap.add_argument("--drop-unknown-type", action="store_true",
+                    help="leave out drugs whose ChEMBL molecule_type is Unknown (sensitivity check)")
     a = ap.parse_args()
 
-    df = clean(load(a.labels, a.features))
+    df = clean(load(a.labels, a.features, a.drop_unknown_type))
     a.out.mkdir(parents=True, exist_ok=True)
     rows, all_res = [], []
     for name in a.models:
