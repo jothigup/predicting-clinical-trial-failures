@@ -4,8 +4,10 @@ Branch: `sam/features-baseline` (on top of `data-cleaning-labeling-new`). Data s
 
 ## Summary
 
-- **Main model:** a tuned random forest. On the 2016-2019 test drugs it scores AUROC 0.766 and AUPRC 0.622. It beats tuned logistic regression in every check, and the 95% interval for the difference stays above zero.
-- **Features:** 2,568 drugs × 30 columns in `output/features/drug_features.csv`.
+- **Data leak found and removed.** The drug database fills in a drug's targets and structure mostly after the drug is published or approved. Those fields were partly telling the model how the story ended. The final model leaves them out, along with molecule type.
+- **Main model:** lasso (L1) logistic regression on the clean features. Check model: a shallow random forest. On the 2016-2019 test drugs, lasso scores AUROC 0.612 and the random forest 0.644. The signal from information truly available at Phase 2 entry is real but modest.
+- **Cost of the leak:** with the leaky fields left in, the same models score 0.725 (lasso) and 0.756 (random forest). Chart: `output/models/leak_cost.png`.
+- **Features:** 2,568 drugs × 30 columns in `output/features/drug_features.csv`. The clean model uses 23 of them.
 - **Labels:** rebuilt so that the hand-checked approvals in `approvals_manual.csv` are included (15 drugs changed; see below).
 
 ## Run the pipeline
@@ -27,10 +29,15 @@ python scripts/build_labels.py --db data/trials.duckdb --gap-years 5 --out outpu
 python scripts/build_labels.py --db data/trials.duckdb --out output/labels         # run last: it rewrites the drug_labels table
 
 python scripts/build_features.py --db data/trials.duckdb --out output/features --labels-csv output/labels/drug_labels.csv
-python scripts/train_model.py --features output/features/drug_features.csv --out output/models             # ~1 min
-python scripts/train_model.py --features output/features/drug_features.csv --drop-unknown-type --out output/models_no_unknown
-python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels_gap2/drug_labels.csv --out output/models_gap2
-python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels_gap5/drug_labels.csv --out output/models_gap5
+F=output/features/drug_features.csv
+python scripts/train_model.py --features $F --out output/models                                   # main: clean features (~30 s)
+python scripts/train_model.py --features $F --feature-set no_targets --out output/models_no_targets   # molecule type kept
+python scripts/train_model.py --features $F --feature-set full --out output/models_full               # leaky upper bound
+python scripts/train_model.py --features $F --drop-unknown-type --out output/models_known_type        # disclosed-type subgroup
+python scripts/train_model.py --features $F --labels output/labels_gap2/drug_labels.csv --out output/models_gap2
+python scripts/train_model.py --features $F --labels output/labels_gap5/drug_labels.csv --out output/models_gap5
+python scripts/train_model.py --features $F --confirmed-only --out output/models_confirmed            # inferred "no" labels left out
+python scripts/leak_cost_chart.py --full output/models_full --no-targets output/models_no_targets --clean output/models --out output/models/leak_cost.png
 ```
 
 If the EMA download fails, add `--ema data/approvals/2026-11-28/ema_medicines.xlsx` to `build_approvals.py`.
@@ -68,69 +75,113 @@ The model uses 1,736 of the 1,842 labelled drugs: 1,293 to train and 443 to test
 3. ChEMBL route flags, `first_in_class`, `max_phase` and approval year come from approved products, so they are left out. Physicochemical properties are kept.
 4. `n_sites_max` and `n_countries_max` come from the final registered lists, which can change after entry. They are kept but flagged in `FEATURE_NOTES`.
 5. `train_model.py` never uses `chembl_id`, `first_p2_year`, the outcome or the two duplicate columns as features (the `DROP` set). The time split handles the era effect.
+6. **Annotation leak (found late, fixed in the model):** `n_targets`, `target_type`, `action_type` and `molecule_type` come from today's drug database, not from what was known at Phase 2. The default feature set `clean` in `train_model.py` leaves them out; `--feature-set no_targets` or `full` puts them back for the sensitivity runs. They stay in the feature table so the comparison can be rerun.
+
+### The data leak, in plain words
+
+- **The cause:** the drug database fills in details about a drug (its structure and its targets) after the drug gets published or approved.
+- **The effect on targets:** drugs that went on to succeed have more information recorded. Drugs with a target recorded worked 39% of the time, against 21% without one.
+- **The effect on molecule type:** drugs that failed often stay "Unknown" because their structure was never disclosed. Unknown-type drugs worked 7% of the time, against 35% of the rest.
+- **Why it's a leak:** the model was partly learning "this drug became well known", which is information from the future.
+- **The check that settled it:** among the 1,115 drugs that have a target recorded, the target details predict nothing (test AUROC 0.691 with them, 0.696 without). All of their signal is whether the drug was annotated at all.
+- **The decision:** we left them out instead of trying to correct them, because no snapshot of the database as it stood at each drug's Phase 2 date exists. Molecule type is left out too, because "Unknown" carries the same bias.
+- **Remaining small risks:**
+  - Disease area comes from today's medical-term indexing.
+  - Site and country counts are the final registered lists.
+  - The physicochemical properties need a disclosed structure. But their was-missing flags carry almost no weight in the lasso (|coefficient| ≤ 0.03), so they don't act as a back door.
 
 ## The chosen pipeline and why
 
-We asked a panel of language models (GPT-6 Astra and Nemotron 3 Ultra, with an early proposal from Gemini) which pipeline fits best. We adopted the smaller of the two final plans; the full write-up is outside the repo in `llm_panel_model_choice.md`. The plan matches the AIPI 520 guidance: start with baselines, use tree models for mid-sized tabular data, split by time, and report AUROC with precision-recall.
+We asked two panels of language models for advice. The first chose the pipeline; the second, using the cheapest model of each family, reviewed the leak. Both write-ups are outside the repo (`llm_panel_model_choice.md`, `llm_panel_leakage.md`). All three panel members in the second review recommended the same thing:
 
-- **Preprocessing (fit on training data only):** categories are one-hot encoded, with Unknown and missing kept as their own categories. Numbers are filled with the median and get a was-missing flag. Logistic regression also has its numbers scaled.
-- **Models:** the molecule-type base rate, logistic regression with L2 and L1 penalties, and a random forest (the main model).
-- **Tuning (training years only):** expanding windows: train on years before 2013, 2014 or 2015 and validate on that year. The setting with the best mean validation AUPRC wins.
-  - Logistic regression: C from {0.01, 0.1, 1, 10}.
-  - Random forest: 500 trees, `min_samples_leaf` from {5, 10, 20}, `max_features` from {sqrt, 0.7}.
-  - The winning setting is refit on all of 2008-2015 and scored once on 2016-2019.
-- **The test years were already looked at** during early exploration. They are not a fully clean holdout, so do not tune anything else on them.
-- **Chosen settings (main run):**
-  - Random forest: `min_samples_leaf=10`, `max_features="sqrt"`. The sensitivity runs picked `min_samples_leaf=5`.
-  - Logistic regression: C=10 for both L1 and L2. That is the edge of the grid; a wider grid is a cheap thing to try.
-- **Left out on purpose:** neural networks, SMOTE, large searches, SHAP, and down-weighting the inferred "no" labels (the 0.8 weight had no basis).
+- remove the annotation fields;
+- keep all drugs in the main result;
+- use regularized logistic regression as the main model, with a shallow random forest as a check.
+
+This follows the AIPI 520 guidance: start with baselines, regularize, split by time, avoid leakage, report AUROC with precision-recall and calibration, and keep the model interpretable.
+
+- **Features (`clean`, the default):** 23 columns. They cover the design of the entry Phase 2 trial, disease area, sponsor and investigator history, Phase 1 history and physicochemical properties.
+- **Preprocessing (fit on training data only):**
+  - Categories are one-hot encoded, with missing kept as its own category.
+  - Numbers are filled with the median and get a was-missing flag.
+  - Numbers are scaled for logistic regression only.
+- **Models:**
+  - Main: lasso logistic regression, C from {0.01, 0.1, 1, 10}.
+  - Check: a shallow random forest (500 trees, min_samples_leaf 20, max_depth from {3, 5}, max_features from {sqrt, 0.5}).
+  - Also run: logistic regression with an L2 penalty (same C grid), and two baselines: the overall training yes rate, and the old molecule-type base rate for reference. The molecule-type base rate uses the leaky field.
+- **Tuning (training years only):**
+  - Expanding windows: train on years before 2013, 2014 or 2015 and validate on that year.
+  - The setting with the best mean validation AUPRC wins, is refit on all of 2008-2015, and is scored once on 2016-2019.
+- **Chosen settings (main run):** lasso C=1; random forest max_depth 5, max_features 0.5.
+- **The test set is now frozen.** The 2016-2019 drugs were looked at during exploration, and several decisions were made after seeing test numbers (the leak checks), so they are not a pristine holdout. Make no more choices based on them. Lasso was fixed as the main model by the panel before these runs, and it stays the main model even though the random forest scored higher.
+- **Left out on purpose:** neural networks, SMOTE, large searches, stacking and ensembles. A validation-only check found that gradient boosting, AdaBoost and ensembles tied with or trailed the random forest.
 
 ## Results
 
-Test set is 2016-2019. Values are AUROC and AUPRC, with the 95% paired bootstrap interval in brackets (2,000 resamples). "Confirmed AUROC" scores only the test drugs whose label is confirmed.
+Test set is 2016-2019. Values are AUROC and AUPRC, with the 95% paired bootstrap interval in brackets (2,000 resamples).
 
-| Run | Model | AUROC [95% CI] | AUPRC [95% CI] | Brier | Confirmed AUROC |
-|---|---|---|---|---|---|
-| main (443 test, 33% yes) | base rate by type | 0.650 [0.602, 0.696] | 0.436 [0.368, 0.506] | 0.205 | 0.611 |
-| | logistic L2 | 0.723 [0.674, 0.772] | 0.525 [0.446, 0.610] | 0.197 | 0.683 |
-| | logistic L1 | 0.725 [0.676, 0.773] | 0.525 [0.448, 0.612] | 0.197 | 0.684 |
-| | **random forest** | **0.766 [0.721, 0.811]** | **0.622 [0.538, 0.699]** | **0.184** | **0.746** |
-| no Unknown type (395 test) | base rate by type | 0.602 [0.550, 0.655] | 0.438 [0.372, 0.511] | 0.223 | 0.590 |
-| | logistic L2 | 0.692 [0.639, 0.743] | 0.540 [0.460, 0.628] | 0.212 | 0.666 |
-| | random forest | 0.751 [0.701, 0.801] | 0.634 [0.553, 0.716] | 0.194 | 0.754 |
-| gap 2 years (497 test) | base rate by type | 0.654 [0.606, 0.703] | 0.410 [0.347, 0.483] | 0.194 | 0.623 |
-| | logistic L2 | 0.731 [0.683, 0.778] | 0.491 [0.415, 0.581] | 0.184 | 0.696 |
-| | random forest | 0.774 [0.729, 0.820] | 0.593 [0.510, 0.673] | 0.171 | 0.766 |
-| gap 5 years (336 test) | base rate by type | 0.669 [0.618, 0.721] | 0.560 [0.490, 0.636] | 0.226 | 0.647 |
-| | logistic L2 | 0.735 [0.681, 0.787] | 0.674 [0.599, 0.751] | 0.213 | 0.688 |
-| | random forest | 0.785 [0.736, 0.834] | 0.756 [0.688, 0.819] | 0.199 | 0.772 |
+**Main result: clean features, all 443 test drugs (33% yes)**
 
-Random forest minus logistic L2 (95% CI of the difference):
+| Model | AUROC [95% CI] | AUPRC [95% CI] | Brier |
+|---|---|---|---|
+| Base rate, overall | 0.500 | 0.330 | 0.221 |
+| Base rate by molecule type (reference; uses the leaky field) | 0.650 [0.602, 0.696] | 0.436 [0.368, 0.506] | 0.205 |
+| Logistic L2 | 0.605 [0.547, 0.661] | 0.428 [0.356, 0.505] | 0.218 |
+| **Lasso logistic (main)** | **0.612 [0.553, 0.666]** | **0.436 [0.363, 0.515]** | **0.216** |
+| Random forest (check) | 0.644 [0.585, 0.700] | 0.530 [0.447, 0.609] | 0.207 |
 
-| Run | AUROC difference | AUPRC difference |
-|---|---|---|
-| main | +0.043 [0.006, 0.083] | +0.097 [0.033, 0.153] |
-| no Unknown | +0.059 [0.013, 0.106] | +0.094 [0.035, 0.150] |
-| gap 2 | +0.043 [0.005, 0.082] | +0.102 [0.042, 0.152] |
-| gap 5 | +0.050 [0.007, 0.096] | +0.082 [0.025, 0.136] |
+Random forest minus lasso: AUROC [-0.021, 0.087] (could be zero); AUPRC [+0.028, +0.160] (the random forest is better at ranking the likely successes).
+
+**Sensitivity and secondary runs (AUROC / AUPRC)**
+
+| Run | Test drugs (yes rate) | Lasso | Random forest |
+|---|---|---|---|
+| Full features (leaky upper bound) | 443 (33%) | 0.725 / 0.525 | 0.756 / 0.597 |
+| Target fields removed, molecule type kept | 443 (33%) | 0.676 / 0.477 | 0.704 / 0.551 |
+| **Clean (main)** | 443 (33%) | **0.612 / 0.436** | **0.644 / 0.530** |
+| Disclosed-type subgroup, clean features | 395 (36%) | 0.620 / 0.468 | 0.672 / 0.551 |
+| 2-year inactivity gap, clean | 497 (29%) | 0.612 / 0.394 | 0.662 / 0.503 |
+| 5-year inactivity gap, clean | 336 (44%) | 0.619 / 0.551 | 0.658 / 0.650 |
+| Confirmed labels only (inferred "no" left out), clean | 233 (63%) | 0.646 / 0.761 | 0.635 / 0.773 |
 
 Things to know:
 
-- The intervals cover only sampling of the test drugs. They do not include label noise or the earlier look at the test years.
-- The confirmed test drugs have a yes rate of 0.63, against 0.33 for the whole test set. Their AUPRC is therefore not comparable with the full-test AUPRC.
-- Tuned logistic regression scores a little lower on the test set (0.723) than the untuned version did earlier (0.736 on the same labels). It was chosen by validation AUPRC, as planned, so we keep it.
-- **Calibration** (`output/models/calibration.png`): both models are roughly calibrated in the middle range. The random forest is too high at the low end and too low at the high end.
-- **What the random forest relies on** (`output/models/permutation_importance.png`, measured on 2015 validation drugs): number of targets, molecule type, a randomized entry trial, and the sponsor's prior trials, in that order. The error bars are wide, and these are associations, not causes.
+- The clean models beat the overall base rate in every run, but not by much. The model with the leak looked about 0.1 AUROC better than it really is.
+- The old molecule-type base rate (0.650) scores about as well as the clean random forest. That is the leak again: it relies on "Unknown" molecule type. It is shown for reference only.
+- The disclosed-type subgroup and the gap runs give the same picture.
+- The confirmed-only run has a different yes rate (63%), so its AUPRC can't be compared with the others.
+- **Calibration** (`output/models/calibration.png`): both models predict chances only between about 0.15 and 0.6, and they sit roughly on the diagonal. A narrow range like this is expected when the signal is weak.
+- **What the lasso relies on** (`output/models/permutation_importance.png`, measured on 2015 validation drugs):
+  - disease area (hematology and metabolic are more likely to succeed; ophthalmology and respiratory less likely);
+  - whether the entry trial is a Phase 2/3 or randomized;
+  - a few physicochemical properties.
+  These are associations, not causes, and the error bars are wide.
+- The intervals cover only sampling of the test drugs. They do not include label noise or the earlier looks at the test years.
 
 Files in each `output/models*/` folder:
 
 - `metrics.csv`, `metrics.json`, `bootstrap_ci.csv` and `cv_scores.csv`.
-- `logistic_l2_coefficients.csv` and `logistic_l1_coefficients.csv`.
-- For the main run only: `calibration.png`, `permutation_importance.png` and `permutation_importance.csv`.
+- `logistic_l1_coefficients.csv` and `logistic_l2_coefficients.csv`.
+- `calibration.png`.
+- For the main run only: `permutation_importance.png` / `.csv`, and `leak_cost.png` / `.csv` (from `leak_cost_chart.py`).
+
+## Kuba's to-do
+
+1. **Compare tuned gradient boosting on the clean features.** Add it to `MODELS` (example below) and rerun the main run plus the sensitivity runs. Keep the grid small. Choose by validation AUPRC, not the test numbers.
+2. **Interpretation and error analysis.** Break down test performance and errors by disease area and by sponsor type (industry or other). Questions to answer:
+   - Where does the model do better than the base rate, and where does it miss?
+   - Which kinds of drugs does it confidently get wrong?
+   Use the main run's predictions; for example, add a `--save-predictions` option or rerun the fitted model in a notebook.
+3. **Slides:**
+   - the leak story, with `leak_cost.png`;
+   - the final results table with intervals;
+   - what the model relies on (`permutation_importance.png`);
+   - calibration;
+   - limitations: label noise from inferred "no" labels, today's annotations, a test set that was looked at, and a modest signal.
 
 ## Add a model
 
-Add an entry to `MODELS` in `scripts/train_model.py`. Each entry is a pair: a function that takes the lists of categorical and numeric columns and returns an unfitted estimator, and a small hyperparameter grid (names use the pipeline step prefix, such as `clf__`). Every model then gets the same time-window tuning, refit, test scoring, bootstrap intervals and confirmed-label checks. For example:
+Add an entry to `MODELS` in `scripts/train_model.py`. Each entry is a pair: a function that takes the lists of categorical and numeric columns and returns an unfitted estimator, and a small hyperparameter grid (names use the pipeline step prefix, such as `clf__`). Every model then gets the same feature sets, time-window tuning, refit, test scoring, bootstrap intervals and confirmed-label checks. For example:
 
 ```python
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -142,4 +193,4 @@ def hist_gbm(cat, num):
 MODELS["hist_gradient_boosting"] = (hist_gbm, {"clf__learning_rate": [0.05, 0.1], "clf__max_depth": [3, 5]})
 ```
 
-To run only some models, use `--models random_forest hist_gradient_boosting`. The bootstrap difference always compares `random_forest` with `logistic_l2`.
+To run only some models, use `--models logistic_l1 hist_gradient_boosting`. The bootstrap difference compares `CHECK` (random_forest) with `MAIN` (logistic_l1); change those two names at the top of the script to compare other models.

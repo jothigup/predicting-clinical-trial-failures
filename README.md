@@ -11,7 +11,7 @@ baselines, and its evaluation. Further model comparisons are the next step.
 | Data | 1-5 | done | `data/trials.duckdb` |
 | Labels | 6-7 | done | `output/labels/drug_labels.csv` |
 | Features | 8 | first version (sam) | `output/features/drug_features.csv` |
-| Model | 9 | tuned random forest + baselines (sam); more models to add | `output/models/` |
+| Model | 9 | lasso logistic regression + random forest check on leak-free features (sam); more models to add | `output/models/` |
 | Evaluation | 10 | built into step 9 | `output/models/` |
 
 Everything lives in one local DuckDB file - no database server, no large downloads.
@@ -60,8 +60,11 @@ python scripts/build_features.py --db data/trials.duckdb --out output/features
 # 9-10. Tune on 2008-2015 (expanding time windows), refit, score once on 2016-2019, and write metrics,
 #    bootstrap CIs, a calibration plot and random forest importance (~1 minute)
 python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels/drug_labels.csv --out output/models
-#    Sensitivity checks: Unknown molecule type left out, and 2/5-year inactivity gaps
-python scripts/train_model.py --features output/features/drug_features.csv --drop-unknown-type --out output/models_no_unknown
+#    Sensitivity checks: leaky annotation fields put back, disclosed-type subgroup, confirmed labels only,
+#    and 2/5-year inactivity gaps (the full list is in docs/handoff_kuba.md)
+python scripts/train_model.py --features output/features/drug_features.csv --feature-set full --out output/models_full
+python scripts/train_model.py --features output/features/drug_features.csv --feature-set no_targets --out output/models_no_targets
+python scripts/leak_cost_chart.py --full output/models_full --no-targets output/models_no_targets --clean output/models --out output/models/leak_cost.png
 python scripts/build_labels.py --db data/trials.duckdb --gap-years 2 --out output/labels_gap2   # then the same for 5
 python scripts/train_model.py --features output/features/drug_features.csv --labels output/labels_gap2/drug_labels.csv --out output/models_gap2
 # Run the main build_labels.py (step 6) last: each run rewrites the drug_labels table in the database.
@@ -92,7 +95,8 @@ your-project/
 │   ├── build_labels.py              # 6. trials_worked + success labels
 │   ├── compare_spot_check.py        # 7. score the labels against spot_check_truth.csv
 │   ├── build_features.py            # 8. feature table, one row per drug
-│   └── train_model.py               # 9-10. tune, train and evaluate on the time split
+│   ├── train_model.py               # 9-10. tune, train and evaluate on the time split
+│   └── leak_cost_chart.py           #    slide chart: score with vs without the leaky fields
 │
 ├── notebooks/                       # TO DO (optional): exploration, figures for the writeup
 │
@@ -342,10 +346,16 @@ route flags and `first_in_class` are left out because they come from approved pr
 - **Training rows:** `trials_worked` = yes or no. Drop blanks (unknown, not failures) and drugs whose
   `activity_basis` = "all trials (no industry trials)" (mostly academic studies of substances).
 - **Time split, not random:** train on first Phase 2 in 2008-2015, test on 2016-2019.
-- **Models** (`MODELS`): molecule-type base rate, logistic regression (L2 and L1), and the main model, a
-  random forest. Preprocessing is fit on training data only: one-hot categories (Unknown kept as its own
-  category), median-filled numbers with a was-missing flag, and scaling for logistic regression only. The
-  duplicate columns `sponsor_industry` and `had_p1_registered` are not used.
+- **Leak-free features by default** (`--feature-set clean`): the drug database's target fields
+  (`n_targets`, `target_type`, `action_type`) and `molecule_type` are left out. The database fills these in
+  mostly after a drug is published or approved, so they partly encode the outcome (drugs with a target
+  recorded: 39% yes vs 21% without; "Unknown" molecule type: 7% yes vs 35%). `--feature-set no_targets` and
+  `full` put them back for sensitivity runs. The duplicate columns `sponsor_industry` and `had_p1_registered`
+  are never used.
+- **Models** (`MODELS`): overall and molecule-type base rates, logistic regression (L2), the main model,
+  lasso (L1) logistic regression, and a shallow random forest as a check. Preprocessing is fit on training
+  data only: one-hot categories, median-filled numbers with a was-missing flag, and scaling for logistic
+  regression only.
 - **Tuning** uses only the training years, with expanding windows: train on years before 2013, 2014 and
   2015 and validate on that year. The setting with the best mean validation AUPRC is refit on all of
   2008-2015 and scored once on the test years. The test years were looked at during early exploration,
@@ -354,12 +364,14 @@ route flags and `first_in_class` are left out because they come from approved pr
 ### Step 10 - evaluation (inside `train_model.py`)
 
 - `metrics.csv` / `metrics.json`: test AUROC, AUPRC and Brier score for every model, with paired bootstrap
-  95% CIs (`bootstrap_ci.csv`, including random forest minus logistic regression).
+  95% CIs (`bootstrap_ci.csv`, including random forest minus lasso).
 - **Confirmed labels only** (`trials_worked_evidence` = confirmed): scored on confirmed test drugs, and
   retrained on confirmed labels (in `metrics.json`).
-- `calibration.png`, `permutation_importance.png` / `.csv` (random forest, validation year 2015),
-  `logistic_l2_coefficients.csv`, `cv_scores.csv` (every tuning setting).
-- **Sensitivity checks:** `--drop-unknown-type`, and the 2- and 5-year inactivity gaps (rebuild the labels
+- `calibration.png`, `permutation_importance.png` / `.csv` (lasso, validation year 2015), logistic
+  coefficients, `cv_scores.csv` (every tuning setting), and `leak_cost.png` from `leak_cost_chart.py`.
+- **Sensitivity checks:** `--feature-set no_targets` / `full` (cost of the leak), `--drop-unknown-type`
+  (disclosed-type subgroup), `--confirmed-only` (inferred "no" labels left out), and the 2- and 5-year
+  inactivity gaps (rebuild the labels
   with `build_labels.py --gap-years 2 --out output/labels_gap2`, and 5, then pass them as `--labels`).
 - Later: drug x disease labels would fix multi-program drugs like dactolisib.
 

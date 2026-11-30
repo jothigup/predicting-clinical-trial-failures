@@ -25,6 +25,7 @@ def fake_df(n=600, seed=0):
         "trials_worked_evidence": rng.choice(["confirmed", "inferred"], n),
         "molecule_type": rng.choice(["Small molecule", "Antibody", "Unknown"], n),
         "sponsor_industry": rng.choice([True, False], n),          # duplicate column: must be dropped
+        "n_targets": rng.integers(0, 3, n).astype(float),          # leaky annotation: only in the 'full' set
         "score": np.where(rng.random(n) < 0.2, np.nan, x),          # numeric with missing values
     })
     df["y"] = (x + rng.normal(scale=0.5, size=n) > 0.5).astype(int)
@@ -52,8 +53,16 @@ def main():
     cat, num = tm.feature_cols(df)
     assert "sponsor_industry" not in cat + num and "y" not in num and "first_p2_year" not in num
     print("ok  duplicate, outcome and calendar columns are not features")
+    assert "n_targets" not in cat + num and "molecule_type" not in cat + num
+    assert "molecule_type" in tm.feature_cols(df, "no_targets")[0] and "n_targets" not in sum(tm.feature_cols(df, "no_targets"), [])
+    assert {"molecule_type", "n_targets"} <= set(sum(tm.feature_cols(df, "full"), []))
+    print("ok  default 'clean' set leaves out target fields and molecule type; no_targets / full put them back")
 
-    X = cat + num
+    p0 = tm.BaseRate(by_type=False).fit(tr, tr["y"]).predict_proba(te)[:, 1]
+    assert np.allclose(p0, tr["y"].mean())
+    print("ok  overall base rate predicts the training yes rate for everyone")
+
+    X = cat + num + ["molecule_type"]
     setting, table = tm.tune("logistic_l2", tr, X, cat, num)
     assert setting["clf__C"] in tm.C_GRID and len(table) == len(tm.C_GRID)
     m = tm.fit("logistic_l2", setting, tr[X], tr["y"], cat, num)
@@ -62,7 +71,7 @@ def main():
     assert auc > 0.7, auc
     print(f"ok  tune + refit + score works (picked C={setting['clf__C']}, test AUROC {auc})")
 
-    ci = tm.bootstrap(te["y"].to_numpy(), {"logistic_l2": p, "random_forest": p})
+    ci = tm.bootstrap(te["y"].to_numpy(), {tm.MAIN: p, tm.CHECK: p})
     diff = ci[ci["model"].str.contains(" - ")].iloc[0]
     assert diff["auroc_lo"] == 0 and diff["auroc_hi"] == 0
     print("ok  paired bootstrap gives a zero difference for identical predictions")

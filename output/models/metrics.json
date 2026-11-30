@@ -1,8 +1,36 @@
 [
   {
+    "model": "base_rate_overall",
+    "setting": {},
+    "train_n": 1293,
+    "feature_set": "clean",
+    "test": {
+      "n": 443,
+      "yes_rate": 0.33,
+      "auroc": 0.5,
+      "auprc": 0.33,
+      "brier": 0.221
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.5,
+      "auprc": 0.627,
+      "brier": 0.329
+    },
+    "trained_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.5,
+      "auprc": 0.627,
+      "brier": 0.234
+    }
+  },
+  {
     "model": "base_rate_by_molecule_type",
     "setting": {},
     "train_n": 1293,
+    "feature_set": "clean",
     "test": {
       "n": 443,
       "yes_rate": 0.33,
@@ -31,83 +59,86 @@
       "clf__C": 10
     },
     "train_n": 1293,
+    "feature_set": "clean",
     "test": {
       "n": 443,
       "yes_rate": 0.33,
-      "auroc": 0.723,
-      "auprc": 0.525,
-      "brier": 0.197
+      "auroc": 0.605,
+      "auprc": 0.428,
+      "brier": 0.218
     },
     "test_confirmed_only": {
       "n": 233,
       "yes_rate": 0.627,
-      "auroc": 0.683,
-      "auprc": 0.765,
-      "brier": 0.282
+      "auroc": 0.573,
+      "auprc": 0.703,
+      "brier": 0.311
     },
     "trained_confirmed_only": {
       "n": 233,
       "yes_rate": 0.627,
-      "auroc": 0.699,
-      "auprc": 0.782,
-      "brier": 0.208
+      "auroc": 0.645,
+      "auprc": 0.761,
+      "brier": 0.225
     }
   },
   {
     "model": "logistic_l1",
     "setting": {
-      "clf__C": 10
+      "clf__C": 1
     },
     "train_n": 1293,
+    "feature_set": "clean",
     "test": {
       "n": 443,
       "yes_rate": 0.33,
-      "auroc": 0.725,
-      "auprc": 0.525,
-      "brier": 0.197
+      "auroc": 0.612,
+      "auprc": 0.436,
+      "brier": 0.216
     },
     "test_confirmed_only": {
       "n": 233,
       "yes_rate": 0.627,
-      "auroc": 0.684,
-      "auprc": 0.764,
-      "brier": 0.282
+      "auroc": 0.582,
+      "auprc": 0.709,
+      "brier": 0.308
     },
     "trained_confirmed_only": {
       "n": 233,
       "yes_rate": 0.627,
-      "auroc": 0.698,
-      "auprc": 0.781,
-      "brier": 0.208
+      "auroc": 0.653,
+      "auprc": 0.763,
+      "brier": 0.221
     }
   },
   {
     "model": "random_forest",
     "setting": {
-      "clf__min_samples_leaf": 10,
-      "clf__max_features": "sqrt"
+      "clf__max_depth": 5,
+      "clf__max_features": 0.5
     },
     "train_n": 1293,
+    "feature_set": "clean",
     "test": {
       "n": 443,
       "yes_rate": 0.33,
-      "auroc": 0.766,
-      "auprc": 0.622,
-      "brier": 0.184
+      "auroc": 0.644,
+      "auprc": 0.53,
+      "brier": 0.207
     },
     "test_confirmed_only": {
       "n": 233,
       "yes_rate": 0.627,
-      "auroc": 0.746,
-      "auprc": 0.837,
-      "brier": 0.267
+      "auroc": 0.619,
+      "auprc": 0.768,
+      "brier": 0.294
     },
     "trained_confirmed_only": {
       "n": 233,
       "yes_rate": 0.627,
-      "auroc": 0.703,
-      "auprc": 0.802,
-      "brier": 0.213
+      "auroc": 0.635,
+      "auprc": 0.773,
+      "brier": 0.227
     }
   }
 ]

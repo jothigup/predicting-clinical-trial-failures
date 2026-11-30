@@ -1,0 +1,7 @@
+feature_set,model,test_auroc,auroc_lo,auroc_hi
+full,logistic_l1,0.725,0.676,0.773
+full,random_forest,0.756,0.707,0.802
+no_targets,logistic_l1,0.676,0.624,0.727
+no_targets,random_forest,0.704,0.65,0.754
+clean,logistic_l1,0.612,0.553,0.666
+clean,random_forest,0.644,0.585,0.7
