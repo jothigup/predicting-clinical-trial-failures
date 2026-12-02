@@ -1,0 +1,92 @@
+Error analysis of output/evaluation/main  (443 test drugs, yes rate 33.0%; models logistic_l1, tabpfn)
+
+1. Performance by subgroup (groups under 30 drugs or 5 yes/no pooled; CIs: 1000 bootstrap draws)
+      grouping                   group   n  yes_rate  logistic_l1_mean_pred  logistic_l1_auroc logistic_l1_auroc_ci  tabpfn_mean_pred  tabpfn_auroc tabpfn_auroc_ci
+  disease_area              immunology  34     0.206                  0.256              0.577         [0.38, 0.80]             0.277         0.635    [0.39, 0.89]
+  disease_area                 missing  68     0.309                  0.346              0.473         [0.30, 0.64]             0.339         0.539    [0.39, 0.70]
+  disease_area                oncology 116     0.336                  0.317              0.663         [0.55, 0.76]             0.337         0.840    [0.75, 0.91]
+  disease_area                   other 114     0.386                  0.407              0.648         [0.54, 0.75]             0.356         0.700    [0.60, 0.80]
+  disease_area smaller groups (pooled) 111     0.315                  0.294              0.542         [0.43, 0.65]             0.298         0.546    [0.43, 0.67]
+  sponsor_type                INDUSTRY 390     0.341                  0.333              0.612         [0.55, 0.67]             0.327         0.680    [0.62, 0.74]
+  sponsor_type            non-industry  53     0.245                  0.341              0.565         [0.41, 0.73]             0.332         0.577    [0.37, 0.78]
+label_evidence               confirmed 233     0.627                  0.354              0.576         [0.50, 0.65]             0.350         0.655    [0.59, 0.72]
+label_evidence                inferred 210     0.000                  0.312                NaN                  NaN             0.303           NaN             NaN
+ first_p2_year                    2016 133     0.429                  0.340              0.629         [0.54, 0.72]             0.328         0.623    [0.53, 0.73]
+ first_p2_year                    2017 116     0.284                  0.331              0.542         [0.41, 0.66]             0.319         0.629    [0.52, 0.75]
+ first_p2_year                    2018 104     0.288                  0.334              0.539         [0.42, 0.66]             0.329         0.654    [0.53, 0.77]
+ first_p2_year                    2019  90     0.289                  0.329              0.738         [0.60, 0.86]             0.338         0.861    [0.78, 0.93]
+
+2. Share that actually worked among each model's top-ranked drugs
+      model top_share   n  share_that_worked  overall_yes_rate  lift
+logistic_l1       10%  44              0.455              0.33  1.38
+logistic_l1       20%  89              0.461              0.33  1.40
+logistic_l1       30% 133              0.436              0.33  1.32
+     tabpfn       10%  44              0.705              0.33  2.14
+     tabpfn       20%  89              0.618              0.33  1.88
+     tabpfn       30% 133              0.526              0.33  1.60
+
+3. Most confident errors (10 per model and kind; full columns in confident_errors.csv)
+
+logistic_l1:
+                               kind  rank                    pref_name disease_area trials_worked_evidence                                                                          trials_worked_reason
+  false alarm (failed, ranked high)     2                     AZD-5991      missing               inferred                                            reached Phase 3, never approved, no posted results
+  false alarm (failed, ranked high)     5                     AZD-5153      missing               inferred                                            reached Phase 3, never approved, no posted results
+  false alarm (failed, ranked high)     6                 DUBERMATINIB      missing               inferred                                            reached Phase 3, never approved, no posted results
+  false alarm (failed, ranked high)     9                  BAY-1093884   hematology               inferred                                                          development stopped, no reason given
+  false alarm (failed, ranked high)    10   VERBRINACOGENE SETPARVOVEC   hematology               inferred                                                development stopped (business decision stated)
+  false alarm (failed, ranked high)    13        CAMIDANLUMAB TESIRINE        other               inferred                                                          development stopped, no reason given
+  false alarm (failed, ranked high)    14                   SUVODIRSEN        other              confirmed                                                   Phase 3 failed: stopped for efficacy/safety
+  false alarm (failed, ranked high)    15                  IZENCITINIB   immunology              confirmed                                                      Phase 3 failed: primary endpoint not met
+  false alarm (failed, ranked high)    20                       CN-105        other               inferred Phase 2 positive on a primary endpoint but development stopped (modest efficacy or strategic)
+  false alarm (failed, ranked high)    23 ECHINACEA PURPUREA, POWDERED   infectious               inferred                                            reached Phase 3, never approved, no posted results
+missed success (worked, ranked low)   433                 RITLECITINIB     oncology              confirmed                                                                                      approved
+missed success (worked, ranked low)   431                 BEPIROVIRSEN   infectious              confirmed                                                                                      approved
+missed success (worked, ranked low)   424                 BREPOCITINIB      missing              confirmed                                                                                      approved
+missed success (worked, ranked low)   419                    DONANEMAB  neuro_psych              confirmed                                                                                      approved
+missed success (worked, ranked low)   414                    TAVAPADON  neuro_psych              confirmed                                                                                      approved
+missed success (worked, ranked low)   402                    ULOTARONT  neuro_psych              confirmed                                                 Phase 3 primary endpoint met (posted results)
+missed success (worked, ranked low)   396                   XANOMELINE  neuro_psych              confirmed                                                                                      approved
+missed success (worked, ranked low)   394                 GIREDESTRANT     oncology              confirmed                                                                                      approved
+missed success (worked, ranked low)   389                    VOXELOTOR  respiratory              confirmed                                                                                      approved
+missed success (worked, ranked low)   387                   REPROXALAP   immunology              confirmed                                                 Phase 3 primary endpoint met (posted results)
+
+tabpfn:
+                               kind  rank                    pref_name disease_area trials_worked_evidence                               trials_worked_reason
+  false alarm (failed, ranked high)     3                 DUBERMATINIB      missing               inferred reached Phase 3, never approved, no posted results
+  false alarm (failed, ranked high)     4                     AZD-5991      missing               inferred reached Phase 3, never approved, no posted results
+  false alarm (failed, ranked high)     5                     AZD-5153      missing               inferred reached Phase 3, never approved, no posted results
+  false alarm (failed, ranked high)     8   VERBRINACOGENE SETPARVOVEC   hematology               inferred     development stopped (business decision stated)
+  false alarm (failed, ranked high)    11                  BAY-1093884   hematology               inferred               development stopped, no reason given
+  false alarm (failed, ranked high)    23        CAMIDANLUMAB TESIRINE        other               inferred               development stopped, no reason given
+  false alarm (failed, ranked high)    24                   SUVODIRSEN        other              confirmed        Phase 3 failed: stopped for efficacy/safety
+  false alarm (failed, ranked high)    28                    BENAPENEM      missing               inferred reached Phase 3, never approved, no posted results
+  false alarm (failed, ranked high)    31                 ONTERODRIMER        other              confirmed        Phase 2 failed: stopped for efficacy/safety
+  false alarm (failed, ranked high)    36 ECHINACEA PURPUREA, POWDERED   infectious               inferred reached Phase 3, never approved, no posted results
+missed success (worked, ranked low)   433                   REPROXALAP   immunology              confirmed      Phase 3 primary endpoint met (posted results)
+missed success (worked, ranked low)   431                    ULOTARONT  neuro_psych              confirmed      Phase 3 primary endpoint met (posted results)
+missed success (worked, ranked low)   422                 BEPIROVIRSEN   infectious              confirmed                                           approved
+missed success (worked, ranked low)   420                   XANOMELINE  neuro_psych              confirmed                                           approved
+missed success (worked, ranked low)   419                     DBPR-108    metabolic              confirmed                                           approved
+missed success (worked, ranked low)   417                    CIPEPOFOL      missing              confirmed                                           approved
+missed success (worked, ranked low)   410                    VOXELOTOR  respiratory              confirmed                                           approved
+missed success (worked, ranked low)   405         TRENIBOTULINUMTOXINE  neuro_psych              confirmed                                           approved
+missed success (worked, ranked low)   401                   VILOXAZINE        other              confirmed                                           approved
+missed success (worked, ranked low)   397                   CROVALIMAB        other              confirmed                                           approved
+
+4. Big disagreements (percentile ranks differ by 0.4 or more): {'n_big_disagreements': 23, 'tabpfn_right': 16, 'logistic_l1_right': 7}
+    chembl_id                pref_name   disease_area  y trials_worked_evidence  pct_logistic_l1  pct_tabpfn  rank_gap  early_p2_is_p2_3 any_randomized  any_placebo_arm  n_sites_max  n_countries_max  enrollment_planned_max  sponsor_prior_trials
+CHEMBL4650316             GIREDESTRANT       oncology  1              confirmed            0.112       0.973     0.861             False           True            False         55.0              9.0                  1132.0                  1265
+CHEMBL4297236 LISOCABTAGENE MARALEUCEL       oncology  1              confirmed            0.146       0.914     0.769             False          False            False         84.0              2.0                   320.0                     2
+CHEMBL4650215               INAVOLISIB       oncology  1              confirmed            0.293       0.980     0.686             False           True            False         55.0              9.0                  1132.0                  1265
+CHEMBL4594505              TECLISTAMAB       oncology  1              confirmed            0.164       0.778     0.614             False          False            False         39.0              5.0                   250.0                     1
+CHEMBL4297809              ELRANATAMAB       oncology  1              confirmed            0.164       0.778     0.614             False          False            False         39.0              5.0                   250.0                     1
+CHEMBL5095373            LINVOSELTAMAB       oncology  1              confirmed            0.358       0.923     0.565             False          False            False         40.0              7.0                   387.0                   154
+CHEMBL3644252                 ARRY-382        missing  0              confirmed            0.181       0.738     0.558             False          False            False         30.0              1.0                     NaN                  1846
+CHEMBL5095038               ZIFTOMENIB       oncology  1              confirmed            0.205       0.756     0.551             False           True            False         43.0              7.0                   263.0                     6
+CHEMBL3666807               VELSECORAT     immunology  0               inferred            0.140       0.668     0.528             False           True             True         94.0              8.0                     NaN                  1777
+CHEMBL4298092               GLOFITAMAB       oncology  1              confirmed            0.451       0.975     0.524             False          False            False         34.0             13.0                   940.0                  1198
+CHEMBL4802215              GALEGENIMAB  ophthalmology  0              confirmed            0.061       0.564     0.503             False           True            False         72.0              1.0                     NaN                   381
+CHEMBL4650340              TRAZPIROBEN        missing  0              confirmed            0.348       0.805     0.457             False           True             True        109.0              4.0                     NaN                   151
+CHEMBL5095357    INSULIN EFSITORA ALFA      metabolic  1              confirmed            0.214       0.646     0.431             False           True            False         44.0              3.0                     NaN                  1372
+CHEMBL4594444               PECAVAPTAN cardiovascular  0               inferred            0.210       0.638     0.428             False           True             True         66.0              9.0                     NaN                   957
+ CHEMBL417675                PALMIDROL          other  0               inferred            0.582       0.161    -0.421             False          False            False          1.0              1.0                     NaN                   696

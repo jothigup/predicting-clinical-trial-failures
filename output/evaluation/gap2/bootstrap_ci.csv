@@ -1,7 +1,10 @@
 model,auroc_lo,auroc_hi,auprc_lo,auprc_hi
-base_rate_overall,0.5,0.5,0.256,0.334
-base_rate_by_molecule_type,0.607,0.699,0.348,0.483
-logistic_l2,0.55,0.66,0.318,0.467
-logistic_l1,0.553,0.664,0.322,0.474
-random_forest,0.595,0.708,0.415,0.582
-random_forest - logistic_l1,-0.007,0.096,0.037,0.17
+base_rate_overall,0.5,0.5,0.249,0.326
+base_rate_by_molecule_type,0.612,0.704,0.346,0.481
+logistic_l2,0.55,0.662,0.321,0.471
+logistic_l1,0.551,0.662,0.322,0.472
+random_forest,0.613,0.726,0.42,0.585
+hist_gradient_boosting,0.634,0.743,0.434,0.599
+tabpfn,0.638,0.744,0.427,0.598
+soft_voting,0.632,0.74,0.416,0.584
+tabpfn - logistic_l1,0.044,0.128,0.07,0.172

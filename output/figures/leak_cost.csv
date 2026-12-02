@@ -1,7 +1,13 @@
 feature_set,model,test_auroc,auroc_lo,auroc_hi
 full,logistic_l1,0.727,0.678,0.774
 full,random_forest,0.753,0.704,0.799
-no_targets,logistic_l1,0.657,0.603,0.711
+full,tabpfn,0.786,0.742,0.829
+no_targets,logistic_l1,0.658,0.603,0.711
 no_targets,random_forest,0.705,0.652,0.756
+no_targets,tabpfn,0.723,0.672,0.772
 clean,logistic_l1,0.606,0.546,0.664
 clean,random_forest,0.652,0.593,0.709
+clean,tabpfn,0.672,0.614,0.726
+no_sites,logistic_l1,0.557,0.499,0.613
+no_sites,random_forest,0.618,0.561,0.675
+no_sites,tabpfn,0.622,0.564,0.681

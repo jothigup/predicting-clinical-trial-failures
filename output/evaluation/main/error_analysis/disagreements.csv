@@ -1,0 +1,24 @@
+chembl_id,pref_name,disease_area,y,trials_worked_evidence,pct_logistic_l1,pct_tabpfn,rank_gap,early_p2_is_p2_3,any_randomized,any_placebo_arm,n_sites_max,n_countries_max,enrollment_planned_max,sponsor_prior_trials
+CHEMBL4650316,GIREDESTRANT,oncology,1,confirmed,0.112,0.973,0.861,False,True,False,55.0,9.0,1132.0,1265
+CHEMBL4297236,LISOCABTAGENE MARALEUCEL,oncology,1,confirmed,0.146,0.914,0.769,False,False,False,84.0,2.0,320.0,2
+CHEMBL4650215,INAVOLISIB,oncology,1,confirmed,0.293,0.98,0.686,False,True,False,55.0,9.0,1132.0,1265
+CHEMBL4594505,TECLISTAMAB,oncology,1,confirmed,0.164,0.778,0.614,False,False,False,39.0,5.0,250.0,1
+CHEMBL4297809,ELRANATAMAB,oncology,1,confirmed,0.164,0.778,0.614,False,False,False,39.0,5.0,250.0,1
+CHEMBL5095373,LINVOSELTAMAB,oncology,1,confirmed,0.358,0.923,0.565,False,False,False,40.0,7.0,387.0,154
+CHEMBL3644252,ARRY-382,missing,0,confirmed,0.181,0.738,0.558,False,False,False,30.0,1.0,,1846
+CHEMBL5095038,ZIFTOMENIB,oncology,1,confirmed,0.205,0.756,0.551,False,True,False,43.0,7.0,263.0,6
+CHEMBL3666807,VELSECORAT,immunology,0,inferred,0.14,0.668,0.528,False,True,True,94.0,8.0,,1777
+CHEMBL4298092,GLOFITAMAB,oncology,1,confirmed,0.451,0.975,0.524,False,False,False,34.0,13.0,940.0,1198
+CHEMBL4802215,GALEGENIMAB,ophthalmology,0,confirmed,0.061,0.564,0.503,False,True,False,72.0,1.0,,381
+CHEMBL4650340,TRAZPIROBEN,missing,0,confirmed,0.348,0.805,0.457,False,True,True,109.0,4.0,,151
+CHEMBL5095357,INSULIN EFSITORA ALFA,metabolic,1,confirmed,0.214,0.646,0.431,False,True,False,44.0,3.0,,1372
+CHEMBL4594444,PECAVAPTAN,cardiovascular,0,inferred,0.21,0.638,0.428,False,True,True,66.0,9.0,,957
+CHEMBL417675,PALMIDROL,other,0,inferred,0.582,0.161,-0.421,False,False,False,1.0,1.0,,696
+CHEMBL4594257,ROVAFOVIR ETALAFENAMIDE,missing,0,confirmed,0.614,0.201,-0.413,False,True,False,2.0,2.0,,478
+CHEMBL2435707,SQUARIC ACID DIBUTYL ESTER,other,0,inferred,0.604,0.192,-0.412,False,True,False,2.0,1.0,,2
+CHEMBL4804173,FLORQUINITAU,other,1,confirmed,0.409,0.817,0.409,False,False,False,1.0,1.0,600.0,480
+CHEMBL5314968,UNECRITINIB,missing,1,confirmed,0.16,0.567,0.406,False,False,False,22.0,1.0,111.0,77
+CHEMBL2108678,NESVACUMAB,missing,0,inferred,0.431,0.837,0.406,False,True,False,87.0,1.0,,102
+CHEMBL2326966,SF-1126,oncology,0,inferred,0.858,0.456,-0.402,False,False,False,1.0,1.0,,0
+CHEMBL4104957,RODATRISTAT,cardiovascular,0,inferred,0.115,0.517,0.402,False,True,True,23.0,2.0,,0
+CHEMBL4585668,BELZUTIFAN,missing,1,confirmed,0.535,0.937,0.402,False,False,False,,,1200.0,1344

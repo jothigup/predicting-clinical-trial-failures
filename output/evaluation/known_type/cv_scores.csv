@@ -13,3 +13,11 @@ random_forest,"{""clf__max_depth"": 3, ""clf__max_features"": ""sqrt""}",0.681,0
 random_forest,"{""clf__max_depth"": 3, ""clf__max_features"": 0.5}",0.621,0.413,0.453,0.4956
 random_forest,"{""clf__max_depth"": 5, ""clf__max_features"": ""sqrt""}",0.697,0.376,0.465,0.5128
 random_forest,"{""clf__max_depth"": 5, ""clf__max_features"": 0.5}",0.666,0.396,0.488,0.5169
+hist_gradient_boosting,"{""clf__max_depth"": 1, ""clf__learning_rate"": 0.01}",0.596,0.445,0.428,0.4898
+hist_gradient_boosting,"{""clf__max_depth"": 1, ""clf__learning_rate"": 0.03}",0.618,0.435,0.431,0.4945
+hist_gradient_boosting,"{""clf__max_depth"": 2, ""clf__learning_rate"": 0.01}",0.622,0.42,0.448,0.4965
+hist_gradient_boosting,"{""clf__max_depth"": 2, ""clf__learning_rate"": 0.03}",0.58,0.402,0.447,0.4762
+hist_gradient_boosting,"{""clf__max_depth"": 3, ""clf__learning_rate"": 0.01}",0.61,0.419,0.457,0.4952
+hist_gradient_boosting,"{""clf__max_depth"": 3, ""clf__learning_rate"": 0.03}",0.589,0.365,0.462,0.4719
+tabpfn,{},0.633,0.408,0.444,0.495
+soft_voting,{},0.654,0.408,0.451,0.5043

@@ -1,16 +1,16 @@
 feature,label,auprc_drop,sd
 disease_area,Disease area,0.0378,0.0276
 any_randomized,Randomized entry trial,0.0291,0.0112
-hba,H-bond acceptors,0.017,0.0148
-alogp,Fat solubility (logP),0.0154,0.0111
-num_ro5_violations,Rule-of-5 violations,0.0134,0.0109
-sponsor_prior_trials,Sponsor's prior trials,0.0093,0.0159
+hba,H-bond acceptors,0.0177,0.0158
+psa,Polar surface area,0.0146,0.0124
+num_ro5_violations,Rule-of-5 violations,0.0127,0.0112
+alogp,Fat solubility (logP),0.0111,0.0118
+sponsor_prior_trials,Sponsor's prior trials,0.0094,0.0157
 mw_freebase,Molecular weight,0.0082,0.0218
-psa,Polar surface area,0.008,0.0115
-pi_first_timer,First-time investigator,0.0071,0.007
-any_placebo_arm,Placebo arm,0.0067,0.0115
-pi_named,Investigator named,0.0054,0.0072
-n_countries_max,Number of countries,0.0041,0.0081
+pi_first_timer,First-time investigator,0.0072,0.0072
+any_placebo_arm,Placebo arm,0.0069,0.0115
+n_countries_max,Number of countries,0.0035,0.0073
 early_p2_is_p2_3,Entry trial is Phase 2/3,0.0032,0.0091
-any_blinded,Blinded entry trial,0.0027,0.0131
-hbd,H-bond donors,0.0022,0.0071
+pi_named,Investigator named,0.0031,0.0065
+any_blinded,Blinded entry trial,0.0028,0.0131
+enrollment_planned_max,Planned enrollment,0.0017,0.0199

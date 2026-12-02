@@ -4,4 +4,7 @@ base_rate_by_molecule_type,0.602,0.696,0.368,0.506
 logistic_l2,0.677,0.774,0.454,0.616
 logistic_l1,0.678,0.774,0.456,0.618
 random_forest,0.704,0.799,0.506,0.675
-random_forest - logistic_l1,-0.015,0.068,-0.012,0.121
+hist_gradient_boosting,0.717,0.809,0.472,0.644
+tabpfn,0.742,0.829,0.516,0.687
+soft_voting,0.733,0.822,0.504,0.672
+tabpfn - logistic_l1,0.032,0.09,0.025,0.109
