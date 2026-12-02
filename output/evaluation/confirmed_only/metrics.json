@@ -1,0 +1,109 @@
+[
+  {
+    "model": "base_rate_overall",
+    "setting": {},
+    "train_n": 671,
+    "feature_set": "clean",
+    "test": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.5,
+      "auprc": 0.627,
+      "brier": 0.234
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.5,
+      "auprc": 0.627,
+      "brier": 0.234
+    }
+  },
+  {
+    "model": "base_rate_by_molecule_type",
+    "setting": {},
+    "train_n": 671,
+    "feature_set": "clean",
+    "test": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.565,
+      "auprc": 0.667,
+      "brier": 0.229
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.565,
+      "auprc": 0.667,
+      "brier": 0.229
+    }
+  },
+  {
+    "model": "logistic_l2",
+    "setting": {
+      "clf__C": 10
+    },
+    "train_n": 671,
+    "feature_set": "clean",
+    "test": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.639,
+      "auprc": 0.75,
+      "brier": 0.226
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.639,
+      "auprc": 0.75,
+      "brier": 0.226
+    }
+  },
+  {
+    "model": "logistic_l1",
+    "setting": {
+      "clf__C": 10
+    },
+    "train_n": 671,
+    "feature_set": "clean",
+    "test": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.639,
+      "auprc": 0.75,
+      "brier": 0.226
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.639,
+      "auprc": 0.75,
+      "brier": 0.226
+    }
+  },
+  {
+    "model": "random_forest",
+    "setting": {
+      "clf__max_depth": 5,
+      "clf__max_features": 0.5
+    },
+    "train_n": 671,
+    "feature_set": "clean",
+    "test": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.623,
+      "auprc": 0.754,
+      "brier": 0.228
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.623,
+      "auprc": 0.754,
+      "brier": 0.228
+    }
+  }
+]

@@ -1,0 +1,16 @@
+feature,label,auprc_drop,sd
+disease_area,Disease area,0.0598,0.0225
+sponsor_prior_trials,Sponsor's prior trials,0.0133,0.017
+any_randomized,Randomized entry trial,0.0121,0.0126
+psa,Polar surface area,0.0116,0.0129
+num_ro5_violations,Rule-of-5 violations,0.0114,0.0095
+early_p2_is_p2_3,Entry trial is Phase 2/3,0.0112,0.0119
+hba,H-bond acceptors,0.0108,0.0131
+alogp,Fat solubility (logP),0.0092,0.011
+any_placebo_arm,Placebo arm,0.0076,0.0131
+hbd,H-bond donors,0.0075,0.0084
+n_sites_max,Number of trial sites,0.0059,0.0409
+enrollment_planned_max,Planned enrollment,0.0035,0.0207
+sponsor_class,Sponsor type,0.0027,0.0047
+any_blinded,Blinded entry trial,0.0027,0.006
+pi_first_timer,First-time investigator,0.0009,0.0047

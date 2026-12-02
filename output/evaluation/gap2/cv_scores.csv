@@ -1,0 +1,15 @@
+model,setting,auprc_2013,auprc_2014,auprc_2015,mean_auprc
+base_rate_overall,{},0.373,0.292,0.317,0.3272
+base_rate_by_molecule_type,{},0.539,0.369,0.323,0.4104
+logistic_l2,"{""clf__C"": 0.01}",0.567,0.404,0.39,0.4535
+logistic_l2,"{""clf__C"": 0.1}",0.571,0.41,0.416,0.4658
+logistic_l2,"{""clf__C"": 1}",0.595,0.396,0.432,0.4744
+logistic_l2,"{""clf__C"": 10}",0.591,0.392,0.435,0.4727
+logistic_l1,"{""clf__C"": 0.01}",0.417,0.291,0.332,0.3466
+logistic_l1,"{""clf__C"": 0.1}",0.595,0.399,0.409,0.4678
+logistic_l1,"{""clf__C"": 1}",0.602,0.397,0.435,0.4779
+logistic_l1,"{""clf__C"": 10}",0.59,0.392,0.436,0.4726
+random_forest,"{""clf__max_depth"": 3, ""clf__max_features"": ""sqrt""}",0.553,0.396,0.395,0.448
+random_forest,"{""clf__max_depth"": 3, ""clf__max_features"": 0.5}",0.542,0.397,0.403,0.4473
+random_forest,"{""clf__max_depth"": 5, ""clf__max_features"": ""sqrt""}",0.573,0.394,0.406,0.4575
+random_forest,"{""clf__max_depth"": 5, ""clf__max_features"": 0.5}",0.56,0.425,0.41,0.4649
