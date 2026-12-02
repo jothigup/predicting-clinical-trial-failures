@@ -7,10 +7,10 @@ Reads the tables match_drugs.py and build_labels.py leave in the DuckDB file (tr
 phase2_molecules, drug_labels, aact_*, chembl_*). Writes output/features/drug_features.csv and a
 drug_features table.
 
-Leakage rules (see the labelling handoff):
+Leakage rules (see docs/modelling.md):
   * Only trials that START on or before first_p2_start + --window-days count. Default 0 = only trials
-    that started on or before the first Phase 2 date. --window-days 365 matches the handoff's
-    "Phase 2 trials started in the first year" idea, but peeks up to a year past entry.
+    that started on or before the first Phase 2 date. --window-days 365 counts Phase 2 trials started in
+    the first year, but peeks up to a year past entry.
   * Never use a trial's status, stop reason, results, completion date or ACTUAL enrollment: they are
     written after the trial ends. Terminated trials have small actual enrollment, so actual counts leak
     the outcome. Only ANTICIPATED enrollment is used; trials with ACTUAL enrollment get NaN.

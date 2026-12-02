@@ -2,11 +2,11 @@
 """Steps 9-10: tune, train and evaluate models for trials_worked with a time split.
 
     python scripts/train_model.py --features output/features/drug_features.csv \
-        --out output/evaluation/main --figures output/figures
+        --out output/evaluation/main --figures output/figures --save-predictions
 
-Without --features it runs on molecule type alone (from the labels file).
+Without --features only the base rates run (they need nothing but the labels file).
 
-Training set (from the labelling handoff):
+Training set:
   * trials_worked is yes or no (blanks are unknown, not failures)
   * activity_basis is "industry trials" (drops drugs studied only in academic trials, on purpose)
   * train = first Phase 2 in 2008-2015, test = 2016-2019 (a random split overstates performance)
@@ -14,20 +14,22 @@ Training set (from the labelling handoff):
 Leakage: the drug database's target fields (number of targets, target type, action type) and molecule type
 are today's annotations, filled in mostly after a drug is published or approved, so they partly encode the
 outcome. The default feature set "clean" leaves them out; --feature-set no_targets / full put them back for
-the "cost of the leak" sensitivity runs.
+the "cost of the leak" sensitivity runs, and clean_no_sites also drops the site and country counts.
 
-Pipeline (see docs/handoff_kuba.md):
+Pipeline (decisions in docs/modelling.md):
   * Preprocessing is fit on training data only: one-hot categoricals (missing kept as its own category),
     median-imputed numbers plus a was-missing flag, scaling for logistic regression only.
   * Tuning uses only 2008-2015, with expanding time windows: train on years before Y, validate on Y, for Y
     in VAL_YEARS. The setting with the best mean validation AUPRC is refit on all of 2008-2015 and scored
     once on 2016-2019.
-  * Main model: lasso (L1) logistic regression. Check: a shallow random forest.
+  * MAIN model: lasso (L1) logistic regression, fixed before any test results. CHECK model, compared with
+    it in the bootstrap and on the charts: TabPFN v2. Also run: base rates, L2 logistic regression, random
+    forest, gradient boosting, and stacking / averaging ensembles of four of them.
   * Reports test AUROC / AUPRC / Brier with paired bootstrap 95% CIs, a calibration plot, permutation
     importance of the main model on the last validation year, and logistic coefficients.
 
-Models live in MODELS: name -> (factory(cat, num), hyperparameter grid). A new model (e.g. gradient
-boosting) added there gets the same tuning, split, metrics and checks.
+Models live in MODELS: name -> (factory(cat, num), hyperparameter grid). A model added there gets the same
+tuning, split, metrics and checks.
 """
 import argparse
 import json
@@ -55,7 +57,7 @@ N_BOOT = 2000
 SEED = 0
 MAIN, CHECK = "logistic_l1", "tabpfn"
 # never features: ids, the outcome, the calendar (handled by the time split), and exact duplicates
-# (sponsor_industry == sponsor_class INDUSTRY; had_p1_registered == n_p1_beftabpfn - logistic_l1,0.025,0.109,0.059,0.156ore_p2 > 0)
+# (sponsor_industry == sponsor_class INDUSTRY; had_p1_registered == n_p1_before_p2 > 0)
 DROP = {"chembl_id", "first_p2_year", "y", "trials_worked_evidence", "sponsor_industry", "had_p1_registered"}
 TARGET_FIELDS = {"n_targets", "target_type", "action_type"}
 FEATURE_SETS = {   # extra columns left out of the model, on top of DROP
@@ -152,7 +154,7 @@ def logistic(cat, num, l1_ratio):
 
 
 def random_forest(cat, num):
-    """Shallow forest (the check model): depth and leaf size limited against overfitting ~1,300 drugs."""
+    """Shallow forest: depth and leaf size limited against overfitting ~1,300 drugs."""
     return Pipeline([("pre", preprocess(cat, num, scale=False)),
                      ("clf", RandomForestClassifier(n_estimators=500, min_samples_leaf=20, random_state=SEED,
                                                     n_jobs=-1))])
