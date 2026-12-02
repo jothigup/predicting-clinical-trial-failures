@@ -229,7 +229,7 @@ def flush(con, buf: dict, created: set) -> None:
     for table, rows in buf.items():
         if not rows:
             continue
-        df = pd.DataFrame(rows, columns=COLUMNS[table]).astype("string")
+        df = pd.DataFrame(rows, columns=COLUMNS[table]).astype("string")  # noqa: F841 - DuckDB reads it by name
         if table in created:
             con.execute(f"INSERT INTO aact_{table} SELECT * FROM df")
         else:

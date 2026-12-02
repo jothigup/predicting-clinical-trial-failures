@@ -17,7 +17,6 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import duckdb
-import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 # Scripts live either in the folder above tests/ or in a sibling scripts/ folder - use whichever has them.

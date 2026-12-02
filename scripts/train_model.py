@@ -2,11 +2,11 @@
 """Steps 9-10: tune, train and evaluate models for trials_worked with a time split.
 
     python scripts/train_model.py --features output/features/drug_features.csv \
-        --out output/evaluation/main --figures output/figures
+        --out output/evaluation/main --figures output/figures --save-predictions
 
-Without --features it runs on molecule type alone (from the labels file).
+Without --features only the base rates run (they need nothing but the labels file).
 
-Training set (from the labelling handoff):
+Training set:
   * trials_worked is yes or no (blanks are unknown, not failures)
   * activity_basis is "industry trials" (drops drugs studied only in academic trials, on purpose)
   * train = first Phase 2 in 2008-2015, test = 2016-2019 (a random split overstates performance)
@@ -14,20 +14,22 @@ Training set (from the labelling handoff):
 Leakage: the drug database's target fields (number of targets, target type, action type) and molecule type
 are today's annotations, filled in mostly after a drug is published or approved, so they partly encode the
 outcome. The default feature set "clean" leaves them out; --feature-set no_targets / full put them back for
-the "cost of the leak" sensitivity runs.
+the "cost of the leak" sensitivity runs, and clean_no_sites also drops the site and country counts.
 
-Pipeline (see docs/handoff_kuba.md):
+Pipeline (decisions in docs/modelling.md):
   * Preprocessing is fit on training data only: one-hot categoricals (missing kept as its own category),
     median-imputed numbers plus a was-missing flag, scaling for logistic regression only.
   * Tuning uses only 2008-2015, with expanding time windows: train on years before Y, validate on Y, for Y
     in VAL_YEARS. The setting with the best mean validation AUPRC is refit on all of 2008-2015 and scored
     once on 2016-2019.
-  * Main model: lasso (L1) logistic regression. Check: a shallow random forest.
+  * MAIN model: lasso (L1) logistic regression, fixed before any test results. CHECK model, compared with
+    it in the bootstrap and on the charts: TabPFN v2. Also run: base rates, L2 logistic regression, random
+    forest, gradient boosting, and stacking / averaging ensembles of four of them.
   * Reports test AUROC / AUPRC / Brier with paired bootstrap 95% CIs, a calibration plot, permutation
     importance of the main model on the last validation year, and logistic coefficients.
 
-Models live in MODELS: name -> (factory(cat, num), hyperparameter grid). A new model (e.g. gradient
-boosting) added there gets the same tuning, split, metrics and checks.
+Models live in MODELS: name -> (factory(cat, num), hyperparameter grid). A model added there gets the same
+tuning, split, metrics and checks.
 """
 import argparse
 import json
@@ -38,11 +40,13 @@ import numpy as np
 import pandas as pd
 from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import (HistGradientBoostingClassifier, RandomForestClassifier, StackingClassifier,
+                              VotingClassifier)
 from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
+from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -51,7 +55,7 @@ TEST_YEARS = (2016, 2019)
 VAL_YEARS = (2013, 2014, 2015)   # expanding windows: train on years < Y, validate on Y
 N_BOOT = 2000
 SEED = 0
-MAIN, CHECK = "logistic_l1", "random_forest"
+MAIN, CHECK = "logistic_l1", "tabpfn"
 # never features: ids, the outcome, the calendar (handled by the time split), and exact duplicates
 # (sponsor_industry == sponsor_class INDUSTRY; had_p1_registered == n_p1_before_p2 > 0)
 DROP = {"chembl_id", "first_p2_year", "y", "trials_worked_evidence", "sponsor_industry", "had_p1_registered"}
@@ -60,6 +64,9 @@ FEATURE_SETS = {   # extra columns left out of the model, on top of DROP
     "clean": TARGET_FIELDS | {"molecule_type"},   # default: no annotations filled in after the fact
     "no_targets": TARGET_FIELDS,                  # sensitivity: molecule type kept
     "full": set(),                                # optimistic upper bound: everything (leaky)
+    # sensitivity: site and country counts come from the trial's FINAL registered lists, so a trial that went
+    # well and kept adding sites may look bigger than it was at Phase 2 entry (possible leak)
+    "clean_no_sites": TARGET_FIELDS | {"molecule_type", "n_sites_max", "n_countries_max"},
 }
 
 LABELS = {   # plain-language names for the importance chart
@@ -77,7 +84,9 @@ LABELS = {   # plain-language names for the importance chart
     "hbd": "H-bond donors", "num_ro5_violations": "Rule-of-5 violations", "qed_weighted": "Drug-likeness (QED)",
 }
 MODEL_LABELS = {"logistic_l1": "Lasso logistic regression", "random_forest": "Random forest",
-                "logistic_l2": "Logistic regression (L2)"}
+                "logistic_l2": "Logistic regression (L2)", "hist_gradient_boosting": "Gradient boosting",
+                "tabpfn": "TabPFN v2", "stacking": "Stacking ensemble",
+                "soft_voting": "Averaging ensemble"}
 
 
 def load(labels: Path, features: Path | None, drop_unknown_type: bool = False,
@@ -145,10 +154,66 @@ def logistic(cat, num, l1_ratio):
 
 
 def random_forest(cat, num):
-    """Shallow forest (the check model): depth and leaf size limited against overfitting ~1,300 drugs."""
+    """Shallow forest: depth and leaf size limited against overfitting ~1,300 drugs."""
     return Pipeline([("pre", preprocess(cat, num, scale=False)),
                      ("clf", RandomForestClassifier(n_estimators=500, min_samples_leaf=20, random_state=SEED,
                                                     n_jobs=-1))])
+
+
+def hist_gradient_boosting(cat, num):
+    """Gradient boosting (scikit-learn's LightGBM-style version). Leaf size fixed at 20 like the forest;
+    depth and learning rate are tuned. Trees don't need scaling."""
+    return Pipeline([("pre", preprocess(cat, num, scale=False)),
+                     ("clf", HistGradientBoostingClassifier(max_iter=300, min_samples_leaf=20,
+                                                            random_state=SEED))])
+
+
+def tabpfn(cat, num):
+    """TabPFN v2: a transformer pretrained on synthetic tables only (so it knows nothing about real drugs),
+    built for small data and used without tuning. v2 has open weights, so no licence or account is needed.
+    device="auto" uses the Apple Silicon or CUDA GPU where there is one. On CPU, v2 is rated for up to
+    1,000 training rows and the final refit has ~1,300, so ignore_pretraining_limits lets CPU-only
+    machines run it (GPU machines are not affected). Imported here so the other models still run
+    without tabpfn installed."""
+    from tabpfn import TabPFNClassifier
+    from tabpfn.constants import ModelVersion
+    clf = TabPFNClassifier.create_default_for_version(ModelVersion.V2, device="auto", random_state=SEED,
+                                                      ignore_pretraining_limits=True)
+    return Pipeline([("pre", preprocess(cat, num, scale=False)), ("clf", clf)])
+
+
+def ensemble_members(cat, num):
+    """The members shared by both ensembles: one per model family, each with its own preprocessing.
+
+    Members are picked by family, not by test score: linear (lasso), bagged trees (random forest),
+    boosted trees (gradient boosting) and a pretrained model (TabPFN) make different kinds of mistakes,
+    which is what an ensemble needs. Logistic L2 is left out (near-copy of lasso), and so are the base rates.
+    Each member is fixed at the setting it won in its own validation tuning (cv_scores.csv); update these
+    if those grids change."""
+    return [
+        ("lasso", logistic(cat, num, 1).set_params(clf__C=1)),
+        ("random_forest", random_forest(cat, num).set_params(clf__max_depth=5, clf__max_features=0.5)),
+        ("gradient_boosting", hist_gradient_boosting(cat, num).set_params(clf__max_depth=2,
+                                                                          clf__learning_rate=0.01)),
+        ("tabpfn", tabpfn(cat, num)),
+    ]
+
+
+def stacking(cat, num):
+    """Stacking ensemble: a logistic regression on top learns how much to trust each member's probability.
+
+    The top model is trained on out-of-fold predictions (5 shuffled folds inside the training data) so it
+    never sees a member's prediction on rows that member was trained on. These inner folds only ever split
+    the data the outer loop passes in, so the time split and the test years are untouched."""
+    return StackingClassifier(ensemble_members(cat, num), final_estimator=LogisticRegression(max_iter=5000),
+                              cv=StratifiedKFold(5, shuffle=True, random_state=SEED),
+                              stack_method="predict_proba")
+
+
+def soft_voting(cat, num):
+    """Averaging ensemble: the plain mean of the members' probabilities, with equal weights.
+    Nothing is learned on top, so unlike stacking there is nothing extra to overfit on ~1,300 drugs."""
+    return VotingClassifier(ensemble_members(cat, num), voting="soft")
 
 
 class BaseRate:
@@ -183,8 +248,11 @@ MODELS = {
     "logistic_l2": (lambda cat, num: logistic(cat, num, 0), {"clf__C": C_GRID}),
     "logistic_l1": (lambda cat, num: logistic(cat, num, 1), {"clf__C": C_GRID}),   # main model
     "random_forest": (random_forest, {"clf__max_depth": [3, 5], "clf__max_features": ["sqrt", 0.5]}),
-    # Kuba: add models here with a small grid, e.g.
-    # "hist_gradient_boosting": (lambda cat, num: Pipeline([...]), {"clf__learning_rate": [0.05, 0.1]}),
+    "hist_gradient_boosting": (hist_gradient_boosting,
+                              {"clf__max_depth": [1, 2, 3], "clf__learning_rate": [0.01, 0.03]}),
+    "tabpfn": (tabpfn, {}),   # no grid: TabPFN is meant to be used untuned
+    "stacking": (stacking, {}),   # members fixed at their validation winners; see ensemble_members()
+    "soft_voting": (soft_voting, {}),   # same members, probabilities simply averaged
 }
 
 
@@ -274,15 +342,21 @@ def plot_calibration(y, preds: dict, path: Path):
 
 
 def importance(name, tr, X_in, X_cols, cat, num, setting, out: Path, fig_dir: Path):
-    """Permutation importance (drop in AUPRC) on the last validation year, model trained on earlier years."""
+    """Permutation importance (drop in AUPRC) on the last validation year, model trained on earlier years.
+    The raw input columns are shuffled (before preprocessing), so the result is comparable across models.
+    The main model writes permutation_importance.csv/.png; any other model adds its name to the file names.
+    TabPFN predicts by reading its training rows on every call, so it gets fewer repeats and runs on one
+    process (several processes would fight over the GPU)."""
+    slow = name in ("tabpfn", "stacking", "soft_voting")
     i_tr, i_va = time_folds(tr["first_p2_year"])[-1]
     m = fit(name, setting, tr[X_in].iloc[i_tr], tr["y"].iloc[i_tr], cat, num)
     r = permutation_importance(m, tr[X_in].iloc[i_va], tr["y"].iloc[i_va], scoring="average_precision",
-                               n_repeats=30, random_state=SEED, n_jobs=-1)
+                               n_repeats=10 if slow else 30, random_state=SEED, n_jobs=1 if slow else -1)
     imp = pd.DataFrame({"feature": X_in, "label": [LABELS.get(c, c) for c in X_in],
                         "auprc_drop": r.importances_mean.round(4), "sd": r.importances_std.round(4)})
     imp = imp[imp["feature"].isin(X_cols)].sort_values("auprc_drop", ascending=False).head(15)
-    imp.to_csv(out / "permutation_importance.csv", index=False)
+    stem = "permutation_importance" if name == MAIN else f"permutation_importance_{name}"
+    imp.to_csv(out / f"{stem}.csv", index=False)
     plt = _plt()
     d = imp.iloc[::-1]
     fig, ax = plt.subplots(figsize=(7, 5.5))
@@ -292,7 +366,7 @@ def importance(name, tr, X_in, X_cols, cat, num, setting, out: Path, fig_dir: Pa
            title=f"What the {MODEL_LABELS[name].lower()} relies on\n"
                  f"(features shuffled on {VAL_YEARS[-1]} validation drugs)")
     fig.tight_layout()
-    fig.savefig(fig_dir / "permutation_importance.png", dpi=200)
+    fig.savefig(fig_dir / f"{stem}.png", dpi=200)
     plt.close(fig)
 
 
@@ -310,6 +384,12 @@ def main():
                     help="subgroup: only drugs whose molecule type was disclosed")
     ap.add_argument("--confirmed-only", action="store_true",
                     help="label-noise check: train and test only on confirmed labels")
+    ap.add_argument("--save-predictions", action="store_true",
+                    help="write predictions.csv: one row per test drug with its label, disease area, sponsor "
+                         "type and every model's predicted probability (for error analysis)")
+    ap.add_argument("--check-importance", action="store_true",
+                    help=f"also compute permutation importance for the CHECK model ({CHECK}), to compare with "
+                         f"the main model; slow for TabPFN (several minutes)")
     a = ap.parse_args()
 
     df = clean(load(a.labels, a.features, a.drop_unknown_type, a.confirmed_only))
@@ -346,7 +426,7 @@ def main():
             names = model.named_steps["pre"].get_feature_names_out()
             pd.Series(model.named_steps["clf"].coef_[0], index=names).sort_values().rename("coef") \
               .to_csv(a.out / f"{name}_coefficients.csv")
-        if name == MAIN and a.features is not None:
+        if a.features is not None and (name == MAIN or (name == CHECK and a.check_importance)):
             importance(name, tr, X_in, X_cols, cat, num, setting, a.out, fig_dir)
 
     table = pd.DataFrame(rows)
@@ -356,6 +436,11 @@ def main():
     boot.to_csv(a.out / "bootstrap_ci.csv", index=False)
     pd.concat(cv_tables).to_csv(a.out / "cv_scores.csv", index=False)
     (a.out / "metrics.json").write_text(json.dumps(all_res, indent=2))
+    if a.save_predictions:   # the exact test predictions behind metrics.csv, for error analysis
+        info = [c for c in ("chembl_id", "first_p2_year", "disease_area", "sponsor_class",
+                            "trials_worked_evidence", "y") if c in te.columns]
+        out = te[info].reset_index(drop=True).assign(**{f"p_{k}": np.round(v, 4) for k, v in preds.items()})
+        out.to_csv(a.out / "predictions.csv", index=False)
     plot_calibration(y_te, preds, fig_dir / "calibration.png")
     print(f"feature set {a.feature_set}: train {len(tr)} drugs ({TRAIN_YEARS[0]}-{TRAIN_YEARS[1]}, validation years "
           f"{VAL_YEARS}), test {len(te)} ({TEST_YEARS[0]}-{TEST_YEARS[1]}); {len(X_cols)} features")

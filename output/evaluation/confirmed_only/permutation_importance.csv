@@ -1,16 +1,16 @@
 feature,label,auprc_drop,sd
-any_randomized,Randomized entry trial,0.0608,0.0375
-disease_area,Disease area,0.054,0.0287
+any_randomized,Randomized entry trial,0.0611,0.0374
+disease_area,Disease area,0.0541,0.0288
 num_ro5_violations,Rule-of-5 violations,0.0301,0.0137
-sponsor_prior_trials,Sponsor's prior trials,0.015,0.0125
-alogp,Fat solubility (logP),0.0117,0.0113
-psa,Polar surface area,0.0077,0.0279
-qed_weighted,Drug-likeness (QED),0.0075,0.0035
-n_p1_before_p2,Phase 1 trials before Phase 2,0.0046,0.0087
-pi_named,Investigator named,0.0034,0.0024
-early_p2_is_p2_3,Entry trial is Phase 2/3,0.0025,0.0142
-pi_first_timer,First-time investigator,0.0014,0.0019
+sponsor_prior_trials,Sponsor's prior trials,0.015,0.0124
+alogp,Fat solubility (logP),0.0117,0.0114
+psa,Polar surface area,0.0075,0.0281
+qed_weighted,Drug-likeness (QED),0.0067,0.0033
+n_p1_before_p2,Phase 1 trials before Phase 2,0.0047,0.0086
+pi_named,Investigator named,0.0035,0.0025
+early_p2_is_p2_3,Entry trial is Phase 2/3,0.0025,0.0141
+pi_first_timer,First-time investigator,0.0013,0.0019
 any_placebo_arm,Placebo arm,0.0012,0.0044
-n_sites_max,Number of trial sites,0.001,0.0345
-n_disease_areas,Number of disease areas,0.0001,0.0055
-pi_prior_trials_max,Investigator's prior trials,0.0001,0.0019
+n_sites_max,Number of trial sites,0.0009,0.0345
+pi_prior_trials_max,Investigator's prior trials,0.0002,0.0019
+any_blinded,Blinded entry trial,0.0002,0.0011

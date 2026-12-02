@@ -1,16 +1,16 @@
 feature,label,auprc_drop,sd
-disease_area,Disease area,0.0132,0.0065
-n_sites_max,Number of trial sites,0.0108,0.0281
-early_p2_is_p2_3,Entry trial is Phase 2/3,0.0075,0.0094
-any_placebo_arm,Placebo arm,0.0062,0.0225
-enrollment_planned_max,Planned enrollment,0.0033,0.0196
-any_randomized,Randomized entry trial,0.0016,0.0021
-sponsor_prior_trials,Sponsor's prior trials,0.0011,0.0141
-alogp,Fat solubility (logP),0.0003,0.0011
-n_disease_areas,Number of disease areas,0.0,0.0
+disease_area,Disease area,0.0161,0.0092
+any_randomized,Randomized entry trial,0.0148,0.0115
+early_p2_is_p2_3,Entry trial is Phase 2/3,0.0104,0.0096
+n_countries_max,Number of countries,0.0083,0.0144
+enrollment_planned_max,Planned enrollment,0.0068,0.0191
+any_placebo_arm,Placebo arm,0.0052,0.0126
+n_sites_max,Number of trial sites,0.0021,0.0343
+sponsor_prior_trials,Sponsor's prior trials,0.0016,0.0151
+psa,Polar surface area,0.0014,0.0021
+pi_named,Investigator named,0.001,0.001
+pi_prior_trials_max,Investigator's prior trials,0.0,0.0
 num_ro5_violations,Rule-of-5 violations,0.0,0.0
 hbd,H-bond donors,0.0,0.0
+alogp,Fat solubility (logP),0.0,0.0
 mw_freebase,Molecular weight,0.0,0.0
-pi_prior_trials_max,Investigator's prior trials,0.0,0.0
-n_p1_before_p2,Phase 1 trials before Phase 2,0.0,0.0
-pi_first_timer,First-time investigator,0.0,0.0

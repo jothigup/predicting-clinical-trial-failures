@@ -1,0 +1,7 @@
+model,top_share,n,share_that_worked,overall_yes_rate,lift
+logistic_l1,10%,44,0.455,0.33,1.38
+logistic_l1,20%,89,0.461,0.33,1.4
+logistic_l1,30%,133,0.436,0.33,1.32
+tabpfn,10%,44,0.705,0.33,2.14
+tabpfn,20%,89,0.618,0.33,1.88
+tabpfn,30%,133,0.526,0.33,1.6

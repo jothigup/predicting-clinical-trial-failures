@@ -1,0 +1,228 @@
+[
+  {
+    "model": "base_rate_overall",
+    "setting": {},
+    "train_n": 1293,
+    "feature_set": "clean_no_sites",
+    "test": {
+      "n": 443,
+      "yes_rate": 0.33,
+      "auroc": 0.5,
+      "auprc": 0.33,
+      "brier": 0.221
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.5,
+      "auprc": 0.627,
+      "brier": 0.329
+    },
+    "trained_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.5,
+      "auprc": 0.627,
+      "brier": 0.234
+    }
+  },
+  {
+    "model": "base_rate_by_molecule_type",
+    "setting": {},
+    "train_n": 1293,
+    "feature_set": "clean_no_sites",
+    "test": {
+      "n": 443,
+      "yes_rate": 0.33,
+      "auroc": 0.65,
+      "auprc": 0.436,
+      "brier": 0.205
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.611,
+      "auprc": 0.694,
+      "brier": 0.296
+    },
+    "trained_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.565,
+      "auprc": 0.667,
+      "brier": 0.229
+    }
+  },
+  {
+    "model": "logistic_l2",
+    "setting": {
+      "clf__C": 1
+    },
+    "train_n": 1293,
+    "feature_set": "clean_no_sites",
+    "test": {
+      "n": 443,
+      "yes_rate": 0.33,
+      "auroc": 0.563,
+      "auprc": 0.392,
+      "brier": 0.224
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.543,
+      "auprc": 0.693,
+      "brier": 0.318
+    },
+    "trained_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.644,
+      "auprc": 0.746,
+      "brier": 0.225
+    }
+  },
+  {
+    "model": "logistic_l1",
+    "setting": {
+      "clf__C": 10
+    },
+    "train_n": 1293,
+    "feature_set": "clean_no_sites",
+    "test": {
+      "n": 443,
+      "yes_rate": 0.33,
+      "auroc": 0.557,
+      "auprc": 0.389,
+      "brier": 0.226
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.535,
+      "auprc": 0.691,
+      "brier": 0.321
+    },
+    "trained_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.637,
+      "auprc": 0.744,
+      "brier": 0.227
+    }
+  },
+  {
+    "model": "random_forest",
+    "setting": {
+      "clf__max_depth": 5,
+      "clf__max_features": "sqrt"
+    },
+    "train_n": 1293,
+    "feature_set": "clean_no_sites",
+    "test": {
+      "n": 443,
+      "yes_rate": 0.33,
+      "auroc": 0.618,
+      "auprc": 0.478,
+      "brier": 0.215
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.678,
+      "auprc": 0.81,
+      "brier": 0.308
+    },
+    "trained_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.649,
+      "auprc": 0.746,
+      "brier": 0.223
+    }
+  },
+  {
+    "model": "hist_gradient_boosting",
+    "setting": {
+      "clf__max_depth": 2,
+      "clf__learning_rate": 0.01
+    },
+    "train_n": 1293,
+    "feature_set": "clean_no_sites",
+    "test": {
+      "n": 443,
+      "yes_rate": 0.33,
+      "auroc": 0.583,
+      "auprc": 0.452,
+      "brier": 0.214
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.581,
+      "auprc": 0.743,
+      "brier": 0.307
+    },
+    "trained_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.61,
+      "auprc": 0.724,
+      "brier": 0.228
+    }
+  },
+  {
+    "model": "tabpfn",
+    "setting": {},
+    "train_n": 1293,
+    "feature_set": "clean_no_sites",
+    "test": {
+      "n": 443,
+      "yes_rate": 0.33,
+      "auroc": 0.622,
+      "auprc": 0.486,
+      "brier": 0.209
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.644,
+      "auprc": 0.792,
+      "brier": 0.303
+    },
+    "trained_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.69,
+      "auprc": 0.778,
+      "brier": 0.219
+    }
+  },
+  {
+    "model": "soft_voting",
+    "setting": {},
+    "train_n": 1293,
+    "feature_set": "clean_no_sites",
+    "test": {
+      "n": 443,
+      "yes_rate": 0.33,
+      "auroc": 0.613,
+      "auprc": 0.458,
+      "brier": 0.213
+    },
+    "test_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.626,
+      "auprc": 0.769,
+      "brier": 0.306
+    },
+    "trained_confirmed_only": {
+      "n": 233,
+      "yes_rate": 0.627,
+      "auroc": 0.65,
+      "auprc": 0.753,
+      "brier": 0.223
+    }
+  }
+]

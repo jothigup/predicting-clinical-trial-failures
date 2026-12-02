@@ -1,0 +1,16 @@
+feature,label,auprc_drop,sd
+disease_area,Disease area,0.0354,0.0186
+n_sites_max,Number of trial sites,0.0168,0.0242
+enrollment_planned_max,Planned enrollment,0.0117,0.0201
+any_placebo_arm,Placebo arm,0.0075,0.0168
+any_randomized,Randomized entry trial,0.0067,0.0072
+early_p2_is_p2_3,Entry trial is Phase 2/3,0.0066,0.0133
+sponsor_class,Sponsor type,0.0039,0.003
+pi_first_timer,First-time investigator,0.0032,0.0017
+n_countries_max,Number of countries,0.0028,0.0033
+n_p1_before_p2,Phase 1 trials before Phase 2,0.0025,0.0019
+pi_named,Investigator named,0.0023,0.0009
+sponsor_prior_trials,Sponsor's prior trials,0.0022,0.0157
+num_ro5_violations,Rule-of-5 violations,0.0014,0.0024
+qed_weighted,Drug-likeness (QED),0.0013,0.0026
+mw_freebase,Molecular weight,0.001,0.0047
