@@ -16,6 +16,36 @@ their slots are marked **TO DO** below.
 
 Everything lives in one local DuckDB file - no database server, no large downloads.
 
+## Quick start: download the shared database (skip steps 1-5)
+ 
+Steps 1-5 fetch from ClinicalTrials.gov, ChEMBL and the regulators and take an hour or more. A ready-built
+copy of the `data/` folder, including `trials.duckdb`, is shared here:
+ 
+**https://drive.google.com/drive/folders/1tku4iFtrLaZlowd0n1HeDFzFq_MIeQ-f?usp=sharing**
+ 
+1. Open the link and download the folder (Google Drive: the folder name at the top → **Download**; it
+   arrives as a zip, possibly split into several for large files).
+2. Unzip it into your project folder so the database sits at `data/trials.duckdb` (see "Project layout"
+   below). If the zip unpacks into an extra folder level, move its contents up into `data/`.
+3. Check it opened correctly:
+ 
+```bash
+python -c "import duckdb; con = duckdb.connect('data/trials.duckdb', read_only=True); print(con.sql('SHOW TABLES'))"
+```
+ 
+   You should see the `aact_*` tables, the ChEMBL tables and `drug_labels`.
+4. The repo includes only three of the label files (`drug_labels.csv`, `label_summary.txt`,
+   `spot_check_comparison.txt`). To rebuild all of `output/labels/` from the downloaded database
+   (a few seconds, no internet needed), run steps 6 and 7:
+ 
+```bash
+python scripts/build_labels.py --db data/trials.duckdb --out output/labels
+python scripts/compare_spot_check.py --labels output/labels/drug_labels.csv --truth spot_check_truth.csv
+```
+ 
+Then carry on from step 8. Don't commit the database: `data/` is in `.gitignore`. The shared copy is a
+snapshot from one date; to refresh it, rerun steps 1-5 below and re-upload the `data/` folder.
+
 ## Run it
 
 ```bash
@@ -101,7 +131,7 @@ your-project/
 │   ├── test_labels.py
 │   └── test_features.py             # TO DO: e.g. no feature dated after first_p2_start
 │
-├── data/                            # created by the scripts - NOT committed
+├── data/                            # created by the scripts, or downloaded (see Quick start) - NOT committed
 │   ├── trials.duckdb                # the database: every table, incl. drug_labels
 │   ├── approvals/<date>/            # downloaded regulator files (EMA xlsx, KEGG html, ...)
 │   └── results_snapshots/<date>/    # raw trial-results pages
@@ -124,7 +154,8 @@ your-project/
 **The main output is `output/labels/drug_labels.csv`** (also the `drug_labels` table in the database). Key
 columns: `trials_worked` (the label), `trials_worked_evidence` (confirmed / inferred), `trials_worked_reason`,
 `exclusion_reason`, `activity_basis`, `first_p2_start`. Because `output/` isn't committed, teammates get it
-by rerunning the steps below or from a shared copy.
+by rerunning the steps below or from a shared copy, or by downloading the shared database and rerunning steps 6-7 
+(see "Quick start" above).
 
 ### Step 1 - trials (`fetch_ctgov.py`)
 
