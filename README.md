@@ -310,7 +310,7 @@ disagreement with the pipeline's reason, and the overall `trials_worked` rates; 
 `output/labels/spot_check_comparison.csv` and `.txt`. Rough bar to move on to features and modelling:
 about 90% agreement on scored drugs, no `yes`/`no` swaps you can't explain, and a plausible yes rate.
 
-## Steps 8-10 - features and modelling (TO DO)
+## Steps 8-10 - features and modelling
 
 Not built yet. This is the plan the labels were designed for; fill in each step's details here as it is built.
 
